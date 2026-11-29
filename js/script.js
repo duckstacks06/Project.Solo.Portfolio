@@ -96,7 +96,7 @@ gsap.fromTo(".sun",
 // ==========================================================
 document.addEventListener("mousemove", (event) => {
     const mouseX = innerWidth / 2 - event.clientX;
-    const mouseY = innerHeight / 2 - event.clientY; // 🌟 FIXED: Repaired your cut-off bracket loop mechanics here
+    const mouseY = innerHeight / 2 - event.clientY;
     
     parallaxLayers.forEach((layer) => {
         const speed = parseFloat(layer.dataset.speed);
