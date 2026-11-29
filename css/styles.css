@@ -1,37 +1,48 @@
+/* ==========================================================
+   BASE: reset + colors used across the whole site
+   ========================================================== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+    --sky: #9CCCE0;
+    --water: #7Eb6ca;
+    --panel: #64A1b2;
+    --white: #f0f0f0;
+    --ink: #100007;
+    --sun: #FFE45E;
+    --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
 
 /* ==========================================================
    SKY
    ========================================================== */
 .sky {
-    background-color: #9CCCE0;
-    position: relative; 
+    background-color: var(--sky);
+    position: relative;
     min-height: 100vh;
 }
 
 .sun {
-    width: 10em;       
-    height: 10em;      
-    position: fixed; 
-    inset: 50%; 
+    width: 10em;
+    height: 10em;
+    position: fixed;
+    top: 50%;
+    left: 50%;
     translate: -50% -50%;
-    background-color: #FFE45E;
-    border-radius: 50%; 
-    border: none;
-
     z-index: 2;
 
-    /* flex properties */
+    background-color: var(--sun);
+    border: none;
+    border-radius: 50%;
+
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* text properties */
     font-size: large;
 }
 
 .sun:hover {
-    color: #100007;
+    color: var(--ink);
     text-shadow: 2px 2px 4px rgba(19, 19, 19, 0.264);
 }
 
@@ -39,28 +50,22 @@
     position: absolute;
     inset: 0;
     z-index: -1;
-
-    /* flex properties */
     display: flex;
     align-items: center;
     justify-content: center;
-
-    /* anim properties */
     animation: ray-rotate 25s linear infinite;
 }
 
 .ray {
     position: absolute;
     width: 3em;
-    height: 1.2em;      
-    background-color: #FFE45E;
+    height: 1.2em;
+    background-color: var(--sun);
     border-radius: 1em;
-
     transform: translateX(7em);
-    transform-origin: center; 
 }
 
-/* individual ray with their gaps */
+/* 8 rays, 45 degrees apart */
 .ray:nth-child(1) { rotate: 0deg; }
 .ray:nth-child(2) { rotate: 45deg; }
 .ray:nth-child(3) { rotate: 90deg; }
@@ -71,157 +76,87 @@
 .ray:nth-child(8) { rotate: 315deg; }
 
 @keyframes ray-rotate {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
+    to { transform: rotate(360deg); }
 }
 
 /* ==========================================================
    SURFACE
    ========================================================== */
 .surface {
-    background-color: #9CCCE0;
-    position: relative; 
+    background-color: var(--sky);
+    position: relative;
     height: 100vh;
 }
 
 .box-wrapper {
-    position: absolute; 
-    top: 50%; 
-    left: 30%; 
+    position: absolute;
+    top: 50%;
+    left: 30%;
     translate: -50% -50%;
     z-index: 1;
 }
 
 .test-box1 {
-    width: 5em;       
-    height: 5em;      
-    background-color: #f0f0f0; 
-    overflow-x: clip;  
+    width: 5em;
+    height: 5em;
+    background-color: var(--white);
 }
 
 .test-box2 {
-    width: 10em;       
-    height: 10em;      
-    position: absolute; 
-    top: 50%; 
+    width: 10em;
+    height: 10em;
+    position: absolute;
+    top: 50%;
     left: 45%;
-    translate: -50% -50%;     
-    background-color: #89b1c0; 
-      
+    translate: -50% -50%;
     z-index: 2;
-    overflow-x: clip;
+    background-color: #89b1c0;
 }
 
 .text {
-    /* placement properties */
-    width: 30em;       
-    height: 10em;      
-    position: absolute; 
-    top: 50%; 
-    left: 50%; 
-    translate: -50% -50%;       
+    width: 30em;
+    height: 10em;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
     z-index: 10;
 
-    /* flex properties */
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-
     gap: 0.1em;
 
-    /* text properties */
     font-family: monospace;
     letter-spacing: 0.05em;
-    color: #f0f0f0;
+    color: var(--white);
     text-shadow: 2px 2px 4px rgba(11, 11, 11, 0.1);
     user-select: none;
 }
 
-.text h1, .text h3 {
-    margin: 0; 
-}
-
 /* ==========================================================
-   UNDERWATER
+   UNDERWATER: layout + tabs
    ========================================================== */
 .underwater {
-    background-color: #7Eb6ca;
-    position: relative; 
+    background-color: var(--water);
+    position: relative;
     min-height: 100vh;
-    height: auto;
-    padding-top: 3rem; 
-    padding-bottom: 3rem;
-    font-size: 0.8rem; 
-}
-
-.tab-navbar {
-    /* placement properties */
-    position: sticky;
-    top: 1.5em;
-    z-index: 100;
-    width: max-content;
-    max-width: 90%;
-    margin: 0 auto;
-    
-    /* style properties */
-    background-color: #64A1b2;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1000px;
-    padding: 0.3em;
-
-    /* flex properties */
-    display: flex;
-    align-items: center;
-    gap: 0.2em;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
-
-.tab-btn {
-    background: none;
-    border: none;
-    font-family: monospace;
-    font-size: 1em;
-    font-weight: bold;
-    color: #f0f0f0;
-    cursor: pointer;
-    
-    padding: 0.5em 1.8em; 
-    border-radius: 1000px; 
-    white-space: nowrap;
-    transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
-}
-
-.tab-btn:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.tab-btn.active {
-    background-color: #ffffff;
-    color: #100007;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    padding: 3rem 0;
+    font-size: 0.8rem;
 }
 
 .tab-container {
-    width: 90%;          
-    max-width: 60em;     
+    width: 90%;
+    max-width: 60em;
     margin: 3em auto;
     padding: 0 1em;
     font-family: monospace;
-    color: #f0f0f0;
+    color: var(--white);
 }
 
-.tab-panel {
-    display: block;
-    text-align: center;
-}
-
-.tab-panel.hidden {
-    display: none !important;
-}
+.tab-panel { text-align: center; }
+.tab-panel.hidden { display: none; }
 
 .tab-panel h2 {
     font-size: 2em;
@@ -235,218 +170,223 @@
 }
 
 /* ==========================================================
+   SHARED LOOK: the three frosted "panel" bars
+   ========================================================== */
+.tab-navbar,
+.skills-dashboard,
+.player-control-dashboard {
+    background-color: var(--panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: var(--shadow);
+}
+
+/* ==========================================================
+   SHARED LOOK: pill buttons (main tabs + video categories)
+   ========================================================== */
+.tab-btn,
+.category-btn {
+    background: none;
+    border: none;
+    font-family: monospace;
+    font-weight: bold;
+    color: var(--white);
+    cursor: pointer;
+    border-radius: 1000px;
+    white-space: nowrap;
+    transition: all 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.tab-btn:hover,
+.category-btn:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.tab-btn.active,
+.category-btn.active {
+    background-color: #ffffff;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+}
+
+.tab-btn { font-size: 1em; padding: 0.5em 1.8em; }
+.category-btn { font-size: 0.9em; padding: 0.4em 1.2em; }
+
+/* ==========================================================
+   TAB NAVBAR
+   ========================================================== */
+.tab-navbar {
+    position: sticky;
+    top: 1.5em;
+    z-index: 100;
+    width: max-content;
+    max-width: 90%;
+    margin: 0 auto;
+    padding: 0.3em;
+    border-radius: 1000px;
+
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+}
+
+/* ==========================================================
    SKILLS DASHBOARD
    ========================================================== */
 .skills-dashboard {
     display: grid;
-    
     grid-template-columns: repeat(3, 1fr);
     gap: 2em;
-    background-color: #64A1b2;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 1em;
     padding: 2em;
     margin: 2.5em 0;
+    border-radius: 1em;
     text-align: left;
-
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1)
 }
 
 .dashboard-col h3 {
     font-size: 1.3em;
     color: #ffffff;
     margin-bottom: 1em;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
     padding-bottom: 0.4em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.5);
     text-transform: uppercase;
     letter-spacing: 0.05em;
 }
 
-@media (min-width: 768px) {
-    .services-main h3 {
-        grid-column: 1 / span 2;
-        width: calc(200% + 2em);
-    }
-    .services-extended .bullet-list.no-heading {
-        margin-top: 3em; 
-    }
+/* "Services" heading stretches across the first two columns */
+.services-main h3 {
+    grid-column: 1 / span 2;
+    width: calc(200% + 2em);
 }
 
-.bullet-list {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
+.services-extended .bullet-list.no-heading { margin-top: 3em; }
+
+.bullet-list { list-style: none; }
 
 .bullet-list li {
-    font-size: 1.05em;
-    color: rgba(240, 240, 240, 0.9);
-    line-height: 1.7;
-    margin-bottom: 0.6em;
     position: relative;
     padding-left: 1.4em;
+    margin-bottom: 0.6em;
+    font-size: 1.05em;
+    line-height: 1.7;
+    color: rgba(240, 240, 240, 0.9);
 }
+
 .bullet-list li::before {
     content: "›";
     position: absolute;
     left: 0;
-    color: #ffffff;
+    top: -0.3em;
     font-size: 1.4em;
     font-weight: bold;
-    top: -0.3em;
-}
-
-@media (max-width: 767px) {
-    .skills-dashboard {
-        grid-template-columns: 1fr;
-        gap: 1.5em;
-    }
-    .services-main h3 {
-        width: 100%;
-    }
-    .services-extended .bullet-list.no-heading {
-        margin-top: 0;
-    }
+    color: #ffffff;
 }
 
 /* ==========================================================
-   VIDEO NAVIGATION
+   PLAYER CONTROLS (categories, arrows, counter)
    ========================================================== */
 .player-control-dashboard {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 3em;
-    
     width: max-content;
     max-width: 100%;
-    margin: 2.5em auto 0 auto;
-    
-    background-color: #64A1b2;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 1000px;
+    margin: 2.5em auto 0;
     padding: 0.4em 1.5em;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    border-radius: 1000px;
 }
 
-.video-category-nav {
+.video-category-nav,
+.carousel-controls-wrapper {
     display: flex;
     align-items: center;
     gap: 0.5em;
 }
 
-.category-btn {
-    background: none;
-    border: none;
-    font-family: monospace;
-    font-size: 0.9em;
-    font-weight: bold;
-    color: #f0f0f0;
-    cursor: pointer;
-    padding: 0.4em 1.2em;
-    border-radius: 1000px;
-    transition: all 0.2s ease;
-}
-
-.category-btn:hover {
-    color: #ffffff;
-    background-color: rgba(255, 255, 255, 0.1);
-}
-
-.category-btn.active {
-    background-color: #ffffff;
-    color: #100007;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-}
-
-/* CAROUSEL STRUCTURAL CONTAINER ROW */
-.carousel-controls-wrapper {
-    display: flex;
-    align-items: center;
-    gap: 1em;
-}
-
-/* REUSABLE FLIGHT NAV CONTROL PLUGS */
 .carousel-arrow {
-    background-color: #64A1b2;
-    border: none;
-    color: #f0f0f0;
-    font-size: 2em;
-    font-weight: bold;
-    cursor: pointer;
     width: 1em;
     height: 1em;
-    border-radius: 50%;
+    padding-bottom: 0.15em; /* optical alignment of the arrow symbol */
     display: flex;
     align-items: center;
     justify-content: center;
-    padding-bottom: 0.15em; /* Optical alignment tweak */
-    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+
+    background-color: var(--panel);
+    border: none;
+    border-radius: 50%;
+    color: var(--white);
+    font-size: 2em;
+    font-weight: bold;
+    cursor: pointer;
     user-select: none;
+    transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
 }
 
 .carousel-arrow:hover {
     background-color: #ffffff;
-    color: #100007;
+    color: var(--ink);
     transform: scale(1.1);
     box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
 }
 
-/* VIDEO LAYER COUNTER DESCRIPTORS */
 .video-counter-text {
+    padding: 0.5em 1em;
     font-family: monospace;
     font-size: 0.9em;
     font-weight: bold;
-    color: #f0f0f0;
-    padding: 0.5em 1em;
-    border-radius: 1000px;
-    transition: all 0.2s ease;
-}
-
-@media (max-width: 768px) {
-    .player-control-dashboard {
-        flex-direction: column; /* Stacks categories vertically above arrows on narrow displays */
-        border-radius: 1.5em;
-        padding: 1em;
-        gap: 1em;
-        width: 100%;
-    }
+    color: var(--white);
 }
 
 /* ==========================================================
    MEDIA EMBEDS
    ========================================================== */
-/* Outer shield wrapping system allocating shadow glow space cleanly */
 .embed-shadow-container {
-    flex: 1;
     max-width: 100%;
-    position: relative;
-    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.45);
     border-radius: 0.75em;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
 }
+
 .media-embed {
     width: 100%;
     background-color: rgba(16, 0, 7, 0.4);
     border-radius: 0.75em;
-    overflow: hidden; /* Slices off video frame sharp corners */
-    
-    /* 🌟 THE REPAIR LINES: Forces the iframe to respect the rounded mask layers */
-    position: relative;
-    z-index: 1; 
+    overflow: hidden; /* clips the iframe to the rounded corners */
 }
 
-.video-wrapper {
-    aspect-ratio: 16 / 9;
-}
-
-.video-wrapper iframe {
+.media-embed iframe {
+    display: block; /* removes the small gap under inline iframes */
     width: 100%;
-    height: 100%;
-    
-    /* 🌟 THE ALIGNMENT FIX: Removes inline typography baseline floor padding gaps */
-    display: block; 
+    border: none;
+}
+
+.video-wrapper { aspect-ratio: 16 / 9; }
+.video-wrapper iframe { height: 100%; }
+
+.track-title {
+    margin-top: 0.8em;
+    font-size: 0.9em;
+    color: rgba(240, 240, 240, 0.8);
+}
+
+/* ==========================================================
+   MOBILE
+   ========================================================== */
+@media (max-width: 767px) {
+    .skills-dashboard {
+        grid-template-columns: 1fr;
+        gap: 1.5em;
+    }
+    .services-main h3 { width: 100%; }
+    .services-extended .bullet-list.no-heading { margin-top: 0; }
+
+    .player-control-dashboard {
+        flex-direction: column;
+        width: 100%;
+        padding: 1em;
+        gap: 1em;
+        border-radius: 1.5em;
+    }
 }
