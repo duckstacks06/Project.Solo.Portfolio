@@ -38,9 +38,9 @@ gsap.registerPlugin(ScrollTrigger);
 // Anything with data-reveal pops in when its section scrolls into view
 document.querySelectorAll("[data-reveal]").forEach((element) => {
     gsap.fromTo(element,
-        { y: 50, scale: 0.8, opacity: 0 },
+        { y: 50, opacity: 0 },
         {
-            y: 0, scale: 1, opacity: 1,
+            y: 0, opacity: 1,
             duration: 1.5,
             ease: "circ.out",
             scrollTrigger: {

@@ -139,7 +139,7 @@
     font-family: monospace;
     font-size: 2.5rem;
     font-weight: bold;
-    color: #f0f0f0;
+    color: var(--white);
     cursor: pointer;
     user-select: none;
 
@@ -155,6 +155,94 @@
     50% {
         transform: translateY(0.4em); /* Drifts downward slightly */
     }
+}
+
+/* ==========================================================
+   CLOUD GENERATOR
+   ========================================================== */
+
+/* The master positioning container frame for a cloud cluster */
+.cloud-container {
+    position: absolute;
+    width: 14em;
+    height: 5em;
+    z-index: -1;
+
+    animation: cloud-drift linear infinite;
+}
+
+/* Cloud animation */
+@keyframes cloud-drift {
+    0% {
+        left: 0vw; /* Off-screen left */
+    }
+    100% {
+        left: 100vw; /* Off-screen right */
+    }
+}
+
+
+/* Individual overlapping circle segments */
+.cloud-puff {
+    position: absolute;
+    background-color: var(--white);
+    border-radius: 50%; /* Forces a perfect circle shape */
+}
+
+/* Center circle shape base */
+.puff-main {
+    width: 8em;
+    height: 8em;
+    bottom: 0;
+    left: 3em;
+}
+
+/* Left circle shape segment */
+.puff-left {
+    width: 5em;
+    height: 5em;
+    bottom: 0;
+    left: 0;
+}
+
+/* Right circle shape segment */
+.puff-right {
+    width: 6em;
+    height: 6em;
+    bottom: 0;
+    right: 0;
+}
+
+/* ==========================================================
+   CLOUD PLACEMENT
+   ========================================================== */
+.cloud-one {
+    top: 5%;
+    transform: scale(0.7);
+    animation-duration: 65s; /* Very slow backdrop speed */
+    animation-delay: 0s;
+}
+
+.cloud-two {
+    top: 10%;
+    transform: scale(1);
+    animation-duration: 40s; /* Faster foreground speed */
+    animation-delay: -10s; 
+}
+
+.cloud-three {
+    top: 25%;
+    transform: scale(0.7);
+    animation-duration: 50s;
+    animation-delay: -20s;   /* Spaced out starting position */
+}
+
+.cloud-four {
+    top: 30%;
+    transform: scale(0.5); /* Tiny, very far away */
+    animation-duration: 80s;
+    animation-delay: -5s;
+    z-index: -3;
 }
 
 /* ==========================================================
