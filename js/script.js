@@ -62,6 +62,39 @@ gsap.fromTo(".cloud-five .cloud-drift-wrapper",
     { x: window.innerWidth + 200, duration: 40, ease: "none", repeat: -1 }
 );
 
+// INFINITE WAVE LAYER BOBBING ENGINE
+// Backdrop Wave: Slow, deep background rolling cycle
+gsap.to(".wave-backdrop .wave-drift-wrapper", {
+    x: -30,
+    y: 10,
+    duration: 6,
+    ease: "power1.inOut",
+    yoyo: true,
+    repeat: -1
+});
+
+// Middle Wave: Moderately offset bobbing cycle
+gsap.to(".wave-middle .wave-drift-wrapper", {
+    x: 40,
+    y: 14,
+    duration: 4.5,
+    ease: "power1.inOut",
+    yoyo: true,
+    repeat: -1,
+    delay: -1 // Desynchronizes timeline phases
+});
+
+// Foreground Wave: Snappy, active ocean crest motion vectors
+gsap.to(".wave-foreground .wave-drift-wrapper", {
+    x: -50,
+    y: 8,
+    duration: 3.5,
+    ease: "power1.inOut",
+    yoyo: true,
+    repeat: -1,
+    delay: -2
+});
+
 // ==========================================================
 // SCROLL: pin the surface so the next section slides over them
 // ==========================================================

@@ -8,10 +8,46 @@
     --water: #7Eb6ca;
     --panel: #64A1b2;
     --white: #f0f0f0;
-    --ink: #100007;
+    --ink: #061826;
     --sun: #FFE45E;
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
+
+/* ==========================================================
+   SURFACE
+   ========================================================== */
+.surface {
+    background-color: var(--sky);
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.text {
+    width: 30em;
+    height: 10em;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.1em;
+
+    font-family: monospace;
+    letter-spacing: 0.05em;
+    color: var(--white);
+    text-shadow: 2px 2px 4px rgba(11, 11, 11, 0.1);
+    user-select: none;
+}
+
+/* ==========================================================
+   SUN
+   ========================================================== */
 
 .sun {
     position: absolute;
@@ -52,57 +88,6 @@
 .ray:nth-child(6) { rotate: 225deg; }
 .ray:nth-child(7) { rotate: 270deg; }
 .ray:nth-child(8) { rotate: 315deg; }
-
-/* ==========================================================
-   SURFACE
-   ========================================================== */
-.surface {
-    background-color: var(--sky);
-    position: relative;
-    height: 100vh;
-    overflow: hidden;
-}
-
-.text {
-    width: 30em;
-    height: 10em;
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    z-index: 10;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.1em;
-
-    font-family: monospace;
-    letter-spacing: 0.05em;
-    color: var(--white);
-    text-shadow: 2px 2px 4px rgba(11, 11, 11, 0.1);
-    user-select: none;
-}
-
-/* ==========================================================
-   BOUNCING SCROLL ARROW LAYOUT
-   ========================================================== */
-.scroll-arrow {
-    position: absolute;
-    bottom: 2rem;
-    left: 50%;
-    translate: -50% 0;
-    z-index: 15;
-    background: none;
-    border: none;
-    font-family: monospace;
-    font-size: 2.5rem;
-    font-weight: bold;
-    color: #f0f0f0;
-    cursor: pointer;
-    user-select: none;
-}
 
 /* ==========================================================
    CLOUD GENERATOR
@@ -182,6 +167,76 @@
 .cloud-five {
     top: 20%;
     transform: scale(0.5);
+}
+
+/* ==========================================================
+   WAVES
+   ========================================================== */
+
+/* The outer positioning anchors (controlled by your mousemove listener) */
+.wave-layer {
+    position: absolute;
+    bottom: -5%;
+    width: 110%;
+    left: -10%; 
+    height: 12em; /* Height of the water block */
+}
+
+/* The inner animation wrappers (controlled smoothly by GSAP timelines) */
+.wave-drift-wrapper {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 120%; /* Slightly wider than the screen so it doesn't leave gaps when bobbing */
+    height: 100%;
+
+    border-radius: 40% 40% 0 0 / 1.5em 1.5em 0 0;
+}
+
+/* ==========================================================
+   DEPTH STACK COLORS AND PROPORTIONS
+   ========================================================== */
+.wave-backdrop {
+    height: 15em; /* Sits slightly higher up in the background */
+    z-index: 4;
+}
+.wave-backdrop .wave-drift-wrapper {
+    background-color: var(--water); /* Darker deep ocean base tone */
+}
+
+.wave-middle {
+    height: 12em;
+    z-index: 5;
+}
+.wave-middle .wave-drift-wrapper {
+    background-color: #7ab1c6; /* Mid-tone matching your theme palette variables */
+}
+
+.wave-foreground {
+    height: 8em; /* Foreground strip right at the page floor boundary */
+    z-index: 6;
+}
+.wave-foreground .wave-drift-wrapper {
+    background-color: var(--water); /* Bright crisp water tone capping the surface */
+}
+
+/* ==========================================================
+   BOUNCING SCROLL ARROW LAYOUT
+   ========================================================== */
+.scroll-arrow {
+    position: absolute;
+    bottom: 2rem;
+    left: 50%;
+    translate: -50% 0;
+    z-index: 15;
+    background: none;
+    border: none;
+    font-family: monospace;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #f0f0f0;
+    cursor: pointer;
+    user-select: none;
 }
 
 /* ==========================================================
