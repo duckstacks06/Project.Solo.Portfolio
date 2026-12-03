@@ -14,33 +14,24 @@
 }
 
 .sun {
+    position: absolute;
+    top: 25%;
+    left: 85%;
+    translate: -50% -50%;
     width: 10em;
     height: 10em;
-    position: absolute;
-    top: 5%;
-    left: 95%;
-    translate: -50% -50%;
-    z-index: -2;
-
-    background-color: var(--sun);
-    border: none;
+    background-color: #FFE45E;
     border-radius: 50%;
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: large;
+    z-index: -2;
     pointer-events: none;
 }
 
 .rays {
     position: absolute;
     inset: 0;
-    z-index: -1;
     display: flex;
     align-items: center;
     justify-content: center;
-    animation: ray-rotate 25s linear infinite;
 }
 
 .ray {
@@ -61,10 +52,6 @@
 .ray:nth-child(6) { rotate: 225deg; }
 .ray:nth-child(7) { rotate: 270deg; }
 .ray:nth-child(8) { rotate: 315deg; }
-
-@keyframes ray-rotate {
-    to { transform: rotate(360deg); }
-}
 
 /* ==========================================================
    SURFACE
@@ -128,33 +115,18 @@
    ========================================================== */
 .scroll-arrow {
     position: absolute;
-    bottom: 2rem;       /* Places it slightly above the bottom edge */
-    left: 50%;          /* Moves it to the horizontal center line */
-    translate: -50% 0;  /* Perfectly centers it on the X-axis */
+    bottom: 2rem;
+    left: 50%;
+    translate: -50% 0;
     z-index: 15;
-
-    /* Styling */
     background: none;
     border: none;
     font-family: monospace;
     font-size: 2.5rem;
     font-weight: bold;
-    color: var(--white);
+    color: #f0f0f0;
     cursor: pointer;
     user-select: none;
-
-    /* Continuous CSS Animation loop */
-    animation: arrow-bounce 2s ease-in-out infinite;
-}
-
-/* THE BOUNCE MECHANISM */
-@keyframes arrow-bounce {
-    0%, 100% {
-        transform: translateY(0);
-    }
-    50% {
-        transform: translateY(0.4em); /* Drifts downward slightly */
-    }
 }
 
 /* ==========================================================
@@ -167,20 +139,13 @@
     width: 14em;
     height: 5em;
     z-index: -1;
-
-    animation: cloud-drift linear infinite;
 }
 
-/* Cloud animation */
-@keyframes cloud-drift {
-    0% {
-        left: 0vw; /* Off-screen left */
-    }
-    100% {
-        left: 100vw; /* Off-screen right */
-    }
+.cloud-drift-wrapper {
+    position: absolute;
+    width: 100%;
+    height: 100%;
 }
-
 
 /* Individual overlapping circle segments */
 .cloud-puff {
@@ -219,30 +184,29 @@
 .cloud-one {
     top: 5%;
     transform: scale(0.7);
-    animation-duration: 65s; /* Very slow backdrop speed */
-    animation-delay: 0s;
 }
 
 .cloud-two {
     top: 10%;
     transform: scale(1);
-    animation-duration: 40s; /* Faster foreground speed */
-    animation-delay: -10s; 
 }
 
 .cloud-three {
     top: 25%;
+    left: 35%;
     transform: scale(0.7);
-    animation-duration: 50s;
-    animation-delay: -20s;   /* Spaced out starting position */
+    z-index: -3;
 }
 
 .cloud-four {
     top: 30%;
+    right: 30%;
     transform: scale(0.5); /* Tiny, very far away */
-    animation-duration: 80s;
-    animation-delay: -5s;
     z-index: -3;
+}
+.cloud-five {
+    top: 20%;
+    transform: scale(0.5);
 }
 
 /* ==========================================================

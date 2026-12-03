@@ -17,6 +17,52 @@ const tracks = [
 ];
 
 // ==========================================================
+// AMBIENT ANIMATION
+// ==========================================================
+
+// INFINITE SUN RAYS ROTATION LOOP
+gsap.to(".rays", {
+    rotation: 360,
+    duration: 25,
+    ease: "none",
+    repeat: -1      
+});
+
+// INFINITE SCROLL ARROW BOUNCE LOOP
+gsap.to(".scroll-arrow", {
+    y: 15, 
+    duration: 1,
+    ease: "power1.inOut",
+    yoyo: true,    
+    repeat: -1
+});
+
+// INFINITE CLOUD HORIZONTAL DRIFT LOOPS
+// Loops them across the screen width smoothly
+gsap.fromTo(".cloud-one .cloud-drift-wrapper", 
+    { x: -200 }, 
+    { x: window.innerWidth + 200, duration: 25, ease: "none", repeat: -1, delay: -5 }
+);
+
+gsap.fromTo(".cloud-two .cloud-drift-wrapper", 
+    { x: -200 }, 
+    { x: window.innerWidth + 200, duration: 40, ease: "none", repeat: -1, delay: -15 }
+);
+
+gsap.fromTo(".cloud-three .cloud-drift-wrapper", 
+    { x: -200 }, 
+    { x: window.innerWidth + 200, duration: 50, ease: "none", repeat: -1, delay: -25 }
+);
+gsap.fromTo(".cloud-four .cloud-drift-wrapper", 
+    { x: -200 }, 
+    { x: window.innerWidth + 200, duration: 30, ease: "none", repeat: -1 }
+);
+gsap.fromTo(".cloud-five .cloud-drift-wrapper", 
+    { x: -200 }, 
+    { x: window.innerWidth + 200, duration: 40, ease: "none", repeat: -1 }
+);
+
+// ==========================================================
 // SCROLL: pin the surface so the next section slides over them
 // ==========================================================
 gsap.registerPlugin(ScrollTrigger);
