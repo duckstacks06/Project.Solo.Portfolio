@@ -13,23 +13,14 @@
     --shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
 }
 
-/* ==========================================================
-   SKY
-   ========================================================== */
-.sky {
-    background-color: var(--sky);
-    position: relative;
-    min-height: 100vh;
-}
-
 .sun {
     width: 10em;
     height: 10em;
-    position: fixed;
-    top: 50%;
-    left: 50%;
+    position: absolute;
+    top: 5%;
+    left: 95%;
     translate: -50% -50%;
-    z-index: 2;
+    z-index: -2;
 
     background-color: var(--sun);
     border: none;
@@ -39,11 +30,7 @@
     align-items: center;
     justify-content: center;
     font-size: large;
-}
-
-.sun:hover {
-    color: var(--ink);
-    text-shadow: 2px 2px 4px rgba(19, 19, 19, 0.264);
+    pointer-events: none;
 }
 
 .rays {
@@ -86,6 +73,7 @@
     background-color: var(--sky);
     position: relative;
     height: 100vh;
+    overflow: hidden;
 }
 
 .box-wrapper {
@@ -133,6 +121,40 @@
     color: var(--white);
     text-shadow: 2px 2px 4px rgba(11, 11, 11, 0.1);
     user-select: none;
+}
+
+/* ==========================================================
+   BOUNCING SCROLL ARROW LAYOUT
+   ========================================================== */
+.scroll-arrow {
+    position: absolute;
+    bottom: 2rem;       /* Places it slightly above the bottom edge */
+    left: 50%;          /* Moves it to the horizontal center line */
+    translate: -50% 0;  /* Perfectly centers it on the X-axis */
+    z-index: 15;
+
+    /* Styling */
+    background: none;
+    border: none;
+    font-family: monospace;
+    font-size: 2.5rem;
+    font-weight: bold;
+    color: #f0f0f0;
+    cursor: pointer;
+    user-select: none;
+
+    /* Continuous CSS Animation loop */
+    animation: arrow-bounce 2s ease-in-out infinite;
+}
+
+/* THE BOUNCE MECHANISM */
+@keyframes arrow-bounce {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(0.4em); /* Drifts downward slightly */
+    }
 }
 
 /* ==========================================================

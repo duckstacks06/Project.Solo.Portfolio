@@ -17,11 +17,11 @@ const tracks = [
 ];
 
 // ==========================================================
-// SCROLL: pin the sky and surface so the next section slides over them
+// SCROLL: pin the surface so the next section slides over them
 // ==========================================================
 gsap.registerPlugin(ScrollTrigger);
 
-[".sky", ".surface"].forEach((section) => {
+[".surface"].forEach((section) => {
     ScrollTrigger.create({
         trigger: section,
         start: "top top",
@@ -35,11 +35,6 @@ gsap.registerPlugin(ScrollTrigger);
 // ==========================================================
 // INTRO + REVEAL ANIMATIONS
 // ==========================================================
-gsap.fromTo(".sun",
-    { scale: 0.1 },
-    { scale: 1, duration: 1.5, ease: "elastic.out(1, 0.75)" }
-);
-
 // Anything with data-reveal pops in when its section scrolls into view
 document.querySelectorAll("[data-reveal]").forEach((element) => {
     gsap.fromTo(element,
@@ -79,6 +74,18 @@ document.addEventListener("mousemove", (event) => {
         });
     });
 });
+
+// ==========================================================
+// SCROLL BUTTON: once clicked scroll into underwater
+// ==========================================================
+const scrollArrow = document.querySelector(".scroll-arrow");
+
+if (scrollArrow) {
+    scrollArrow.addEventListener("click", () => {
+        // Smoothly scrolls your window viewport directly down to the underwater container boundary
+        scrollToUnderwater();
+    });
+}
 
 // ==========================================================
 // CAROUSEL: one reusable function for BOTH the video and song players
@@ -179,5 +186,16 @@ tabButtons.forEach((button) => {
         tabButtons.forEach((b) => b.classList.toggle("active", b === button));
         tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
         stopHiddenMedia();
+        scrollToUnderwater();
     });
 });
+
+
+// ==========================================================
+// MISC: scrollTo
+// ==========================================================
+function scrollToUnderwater(){
+    document.querySelector(".underwater").scrollIntoView({ 
+            behavior: "smooth" 
+        });
+}
