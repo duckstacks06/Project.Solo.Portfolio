@@ -171,54 +171,65 @@
 
 /* ==========================================================
    WAVES
+   Each .wave-layer sets its own `color`. The wave shape is drawn
+   in that color (currentColor) through a sine-wave mask, so a
+   layer only needs a color, a height and a z-index.
    ========================================================== */
 
-/* The outer positioning anchors (controlled by your mousemove listener) */
+/* Outer layer: the mouse parallax moves this one.
+   It is wider and taller than the screen so moving it never shows gaps. */
 .wave-layer {
     position: absolute;
-    bottom: -5%;
-    width: 110%;
-    left: -10%; 
-    height: 12em; /* Height of the water block */
+    left: -100px;
+    right: -100px;
+    bottom: -80px;
 }
 
-/* The inner animation wrappers (controlled smoothly by GSAP timelines) */
+/* Inner layer: GSAP slides this one sideways forever.
+   The extra 80px is exactly one wave tile, so the loop is seamless. */
 .wave-drift-wrapper {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 120%; /* Slightly wider than the screen so it doesn't leave gaps when bobbing */
-    height: 100%;
+    inset: 0;
+    width: calc(100% + 80px);
+}
 
-    border-radius: 40% 40% 0 0 / 1.5em 1.5em 0 0;
+/* Top edge: one sine-wave tile (80px wide, 24px tall) repeated sideways */
+.wave-drift-wrapper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 24px;
+    background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 12Q20 -4 40 12T80 12V24H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 80px 24px;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 24'%3E%3Cpath d='M0 12Q20 -4 40 12T80 12V24H0Z'/%3E%3C/svg%3E") repeat-x 0 0 / 80px 24px;
+}
+
+/* Solid body under the crest (overlaps 1px so no thin line shows) */
+.wave-drift-wrapper::after {
+    content: "";
+    position: absolute;
+    top: 23px;
+    left: 0;
+    width: 100%;
+    bottom: 0;
+    background-color: currentColor;
 }
 
 /* ==========================================================
-   DEPTH STACK COLORS AND PROPORTIONS
+   DEPTH STACK: back layer is lightest, front layer matches the underwater color
    ========================================================== */
-.wave-backdrop {
-    height: 15em; /* Sits slightly higher up in the background */
-    z-index: 4;
-}
-.wave-backdrop .wave-drift-wrapper {
-    background-color: var(--water); /* Darker deep ocean base tone */
+.wave-backdrop   { height: calc(15em + 80px); z-index: 4; color: #8BC0D6; }
+.wave-middle     { height: calc(12em + 80px); z-index: 5; color: #84BAD0; }
+.wave-foreground { height: calc(8em + 80px);  z-index: 6; color: var(--water); }
+
+/* Shift the middle wave half a tile so its crests don't line up with the others */
+.wave-middle .wave-drift-wrapper::before {
+    -webkit-mask-position: 40px 0;
+    mask-position: 40px 0;
 }
 
-.wave-middle {
-    height: 12em;
-    z-index: 5;
-}
-.wave-middle .wave-drift-wrapper {
-    background-color: #7ab1c6; /* Mid-tone matching your theme palette variables */
-}
-
-.wave-foreground {
-    height: 8em; /* Foreground strip right at the page floor boundary */
-    z-index: 6;
-}
-.wave-foreground .wave-drift-wrapper {
-    background-color: var(--water); /* Bright crisp water tone capping the surface */
-}
 
 /* ==========================================================
    BOUNCING SCROLL ARROW LAYOUT

@@ -65,34 +65,30 @@ gsap.fromTo(".cloud-five .cloud-drift-wrapper",
 // INFINITE WAVE LAYER BOBBING ENGINE
 // Backdrop Wave: Slow, deep background rolling cycle
 gsap.to(".wave-backdrop .wave-drift-wrapper", {
-    x: -30,
-    y: 10,
-    duration: 6,
-    ease: "power1.inOut",
-    yoyo: true,
+    x: "-80px",       
+    duration: 9,
+    ease: "power1.out",  
+    yoyo: true,       
+    repeat: -1        
+});
+
+// Middle Wave: Average speed mid-layer current
+gsap.to(".wave-middle .wave-drift-wrapper", {
+    x: "-80px",
+    duration: 6.5,
+    ease: "power1.out",
+    yoyo: true,   
     repeat: -1
 });
 
-// Middle Wave: Moderately offset bobbing cycle
-gsap.to(".wave-middle .wave-drift-wrapper", {
-    x: 40,
-    y: 14,
-    duration: 4.5,
-    ease: "power1.inOut",
-    yoyo: true,
-    repeat: -1,
-    delay: -1 // Desynchronizes timeline phases
-});
-
-// Foreground Wave: Snappy, active ocean crest motion vectors
+// Foreground Wave: Breezy, fast-moving shore line flow
 gsap.to(".wave-foreground .wave-drift-wrapper", {
-    x: -50,
-    y: 8,
-    duration: 3.5,
-    ease: "power1.inOut",
-    yoyo: true,
-    repeat: -1,
-    delay: -2
+    x: "-80px",
+    duration: 4,
+    ease: "power1.out",
+    yoyo: true,   
+    repeat: -1
+
 });
 
 // ==========================================================
