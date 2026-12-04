@@ -488,6 +488,41 @@
 }
 
 /* ==========================================================
+   VIDEO PLAYER
+   ========================================================== */
+.png-video-player {
+  /* Set this to the exact dimensions of ONE single video frame */
+  width: 378px; 
+  height: 498px;
+  
+  /* Link to your combined PNG sprite sheet */
+  background-image: url('/assets/duck.png');
+  background-repeat: no-repeat;
+  background-size: auto 100%; /* Ensures the height matches your container */
+  background-position: 0 0;
+
+  /* 
+    ANIMATION TRICK: 
+    - 'play-video' is the keyframes rule name.
+    - '1.5s' is the total duration of your video clip.
+    - 'steps(24)' is critical: Replace '24' with the total number of frames minus 1.
+    - 'infinite' loops the video. Remove this if you only want it to play once.
+  */
+  animation: play-video 3.8s steps(38) infinite;
+}
+
+/* Move the background position from the first frame to the very last frame */
+@keyframes play-video {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    /* Total width of the frames combined (pixel width * frames) */
+    background-position: -14364px 0px;
+    }
+}
+
+/* ==========================================================
    MOBILE
    ========================================================== */
 @media (max-width: 767px) {
