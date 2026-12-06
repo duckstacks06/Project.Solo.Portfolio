@@ -43,8 +43,8 @@ function flipName() {
     });
 }
 
-// Automatically triggers the name-flip cycle every 2 seconds
-setInterval(flipName, 2000);
+// Automatically triggers the name-flip cycle every 3 seconds
+setInterval(flipName, 3000);
 
 // ==========================================================
 // AMBIENT ANIMATION (surface scene)
@@ -59,7 +59,7 @@ const duckTimeline = gsap.timeline({ repeat: -1, yoyo: true });
 loop(gsap.to(".rays", { rotation: 360, duration: 25, ease: "none", repeat: -1 }));
 
 // The scroll arrow on the surface bounces (the coding tab's arrow is handled in setupCodingTab)
-loop(gsap.to(".scroll-arrow:not(.coding-arrow)", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
+loop(gsap.to(".scroll-arrow:not(.tab-intro-arrow)", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
 
 // DUCKKKK
 duckTimeline.to(".duck-graphic", {
@@ -343,7 +343,7 @@ function setupCodingTab() {
     codingReady = true;
 
     const cards = gsap.utils.toArray(".showreel-item");
-    const arrow = document.getElementById("coding-arrow");
+    const arrow = document.getElementById("tab-intro-arrow");
     const arrowBounce = gsap.to(arrow, { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 });
 
     // 1. Start every card hidden and slightly lower
@@ -404,6 +404,88 @@ tabButtons.forEach((button) => {
         }
 
         scrollToUnderwater();
+    });
+});
+
+// ==========================================================
+// SHARED TAB INTROS
+// ==========================================================
+
+// Bounce only the tab intro arrows cleanly (no conflicting entrance tween on y)
+gsap.to(".tab-intro-arrow", {
+    y: 15,
+    duration: 1,
+    ease: "power1.inOut",
+    yoyo: true,
+    repeat: -1
+});
+
+// Smooth scroll from each tab intro arrow to its content
+document.querySelectorAll(".tab-intro-arrow").forEach((arrow) => {
+    arrow.addEventListener("click", () => {
+        const target = document.querySelector(arrow.dataset.target);
+        if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    });
+});
+
+function animateTabIntroText(panel) {
+    if (!panel) return;
+    const textItems = panel.querySelectorAll(".tab-intro > :not(.tab-intro-arrow)");
+    if (!textItems.length) return;
+
+    gsap.fromTo(
+        textItems,
+        { opacity: 0, y: 18 },
+        {
+            opacity: 1,
+            y: 0,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: "power2.out",
+            clearProps: "transform"
+        }
+    );
+}
+
+// Hide skills dashboard & tab contents until scrolled into view inside each panel
+const tabContentSelector = [
+    ".skills-dashboard",
+    ".embed-shadow-container",
+    ".player-control-dashboard",
+    ".track-title",
+    ".showreel-item"
+].join(", ");
+
+document.querySelectorAll(`.tab-panel ${tabContentSelector}`).forEach((el) => {
+    gsap.set(el, { opacity: 0, y: 32 });
+
+    gsap.to(el, {
+        opacity: 1,
+        y: 0,
+        duration: 0.65,
+        ease: "power2.out",
+        clearProps: "transform",
+        scrollTrigger: {
+            trigger: el,
+            start: "top 85%",
+            once: true
+        }
+    });
+});
+
+// Run intro text animation on initially visible panel
+animateTabIntroText(document.querySelector(".tab-panel:not(.hidden)"));
+
+// Replay intro text & refresh ScrollTrigger positions when switching tabs
+document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+        const panel = document.getElementById(btn.dataset.tab);
+        requestAnimationFrame(() => {
+            animateTabIntroText(panel);
+            ScrollTrigger.refresh();
+        });
     });
 });
 

@@ -512,9 +512,7 @@
    ========================================================== */
 
 /* Tall intro so the first card starts below the fold (you must scroll to see it) */
-.coding-intro,
-.youtube-intro,
-.music-intro {
+.tab-intro {
     min-height: 75vh;
     display: flex;
     flex-direction: column;
@@ -522,8 +520,8 @@
     justify-content: center;
 }
 
-/* Reuses the bouncing .scroll-arrow look, but sits in the normal flow */
-.coding-arrow {
+/* Keeps the bouncing .scroll-arrow look in normal document flow */
+.tab-intro-arrow {
     position: static;
     translate: none;
     margin-top: 1.5em;
