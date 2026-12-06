@@ -170,6 +170,22 @@
 }
 
 /* ==========================================================
+   DUCKKKKK PLACEMENT
+   ========================================================== */
+.duck-graphic {
+    position: absolute;
+    bottom: 8em;         /* Adjust this height so it bobs right on the wave line */
+    left: 25%;           /* Horizontal starting point on the screen */
+    width: 8em;          /* Size of your graphic */
+    height: auto;
+    z-index: 5;          /* Layers it cleanly between your background and foreground waves */
+    
+    user-select: none;
+    pointer-events: none; /* Stops the cursor from accidentally grabbing or dragging the image */
+}
+
+
+/* ==========================================================
    WAVES
    Each .wave-layer sets its own `color`. The wave shape is drawn
    in that color (currentColor) through a sine-wave mask, so a
