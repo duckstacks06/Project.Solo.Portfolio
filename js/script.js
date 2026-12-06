@@ -17,6 +17,36 @@ const tracks = [
 ];
 
 // ==========================================================
+// DYNAMIC NAME
+// ==========================================================
+const names = ["duckstacks", "larpy fd", "occasionally online"];
+let currentIndex = 0;
+
+function flipName() {
+    gsap.to(".dynamic-name", {
+        onComplete: () => {
+            // Cycle to the next handle in the array index
+            currentIndex = (currentIndex + 1) % names.length;
+            const nextName = names[currentIndex];
+            
+            const nameSpan = document.querySelector(".dynamic-name");
+            if (nameSpan) {
+                nameSpan.textContent = nextName;
+            }
+            
+            // Move the text back down and fade it back up into view
+            gsap.fromTo(".dynamic-name", 
+                { opacity: 0, y: 10 },
+                { opacity: 1, y: 0, duration: 0.4 }
+            );
+        }
+    });
+}
+
+// Automatically triggers the name-flip cycle every 2 seconds
+setInterval(flipName, 2000);
+
+// ==========================================================
 // AMBIENT ANIMATION (surface scene)
 // Every looping tween is saved in surfaceTweens, so they can all be
 // paused while the underwater section covers the surface.
