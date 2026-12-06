@@ -63,12 +63,13 @@
             <h1 data-speed="50">Welcome to my Portfolio</h1>
         </div>
 
-        <img 
-            src="../assets/duck-rotating.gif" 
-            class="duck-graphic" 
-            data-speed="15" data-reveal
-            alt="Floating Duck" 
-        />
+        <div class="duck-wrapper" data-speed="15" data-reveal>
+            <img 
+                src="../assets/duck-rotating.gif" 
+                class="duck-graphic" 
+                alt="Floating Duck" 
+            />
+        </div>
 
         <!-- ==================== WAVE LAYERS ==================== -->
         <!-- Wave 1: Moves slowest -->
@@ -208,7 +209,7 @@
             <div class="tab-panel hidden" id="coding">
                 <div class="coding-intro">
                     <h2>Coding Skills</h2>
-                    <p>Projects so far... (scroll to explore)</p>
+                    <p>Projects so far...</p>
                     <button class="scroll-arrow coding-arrow" id="coding-arrow" aria-label="Scroll to projects">›</button>
                 </div>
 

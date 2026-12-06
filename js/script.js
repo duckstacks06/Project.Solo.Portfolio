@@ -23,12 +23,21 @@ const tracks = [
 // ==========================================================
 const surfaceTweens = [];
 const loop = (tween) => { surfaceTweens.push(tween); return tween; };
+const duckTimeline = gsap.timeline({ repeat: -1, yoyo: true });
 
 // Sun rays spin
 loop(gsap.to(".rays", { rotation: 360, duration: 25, ease: "none", repeat: -1 }));
 
 // The scroll arrow on the surface bounces (the coding tab's arrow is handled in setupCodingTab)
 loop(gsap.to(".scroll-arrow:not(.coding-arrow)", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
+
+// DUCKKKK
+duckTimeline.to(".duck-graphic", {
+    y: 15,        
+    rotation: 15,    
+    duration: 1.5,
+    ease: "sine.inOut"   
+});
 
 // Clouds drift across the screen: [cloud, seconds per crossing, start offset]
 [
