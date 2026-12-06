@@ -286,11 +286,12 @@
 }
 
 /* ==========================================================
-   SHARED LOOK: the three frosted "panel" bars
+   SHARED LOOK: the frosted "panel" boxes
    ========================================================== */
 .tab-navbar,
 .skills-dashboard,
-.player-control-dashboard {
+.player-control-dashboard,
+.showreel-media {
     background-color: var(--panel);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
@@ -488,37 +489,115 @@
 }
 
 /* ==========================================================
-   VIDEO PLAYER
+   CODING TAB: intro, project cards, sprite player
    ========================================================== */
-.png-video-player {
-  /* Set this to the exact dimensions of ONE single video frame */
-  width: 378px; 
-  height: 498px;
-  
-  /* Link to your combined PNG sprite sheet */
-  background-image: url('/assets/duck.png');
-  background-repeat: no-repeat;
-  background-size: auto 100%; /* Ensures the height matches your container */
-  background-position: 0 0;
 
-  /* 
-    ANIMATION TRICK: 
-    - 'play-video' is the keyframes rule name.
-    - '1.5s' is the total duration of your video clip.
-    - 'steps(24)' is critical: Replace '24' with the total number of frames minus 1.
-    - 'infinite' loops the video. Remove this if you only want it to play once.
-  */
-  animation: play-video 3.8s steps(38) infinite;
+/* Tall intro so the first card starts below the fold (you must scroll to see it) */
+.coding-intro {
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
 }
 
-/* Move the background position from the first frame to the very last frame */
-@keyframes play-video {
-  from {
-    background-position: 0 0;
-  }
-  to {
-    /* Total width of the frames combined (pixel width * frames) */
-    background-position: -14364px 0px;
+/* Reuses the bouncing .scroll-arrow look, but sits in the normal flow */
+.coding-arrow {
+    position: static;
+    translate: none;
+    margin-top: 1.5em;
+}
+
+.showreel-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6em;
+    text-align: left;
+    padding-bottom: 4em;
+}
+
+.showreel-item {
+    display: flex;
+    align-items: center;
+    gap: 3em;
+}
+
+/* Every second card flips sides */
+.showreel-item.reverse { flex-direction: row-reverse; }
+
+.showreel-media {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+    padding: 1.5em;
+    border-radius: 1em;
+    overflow: hidden;
+}
+
+.showreel-info { flex: 1; }
+
+.project-tag {
+    font-size: 0.85em;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+.showreel-info h3 {
+    margin: 0.3em 0 0.6em;
+    font-size: 2em;
+    color: #ffffff;
+}
+
+.showreel-info p {
+    margin-bottom: 1.2em;
+    line-height: 1.7;
+    color: rgba(240, 240, 240, 0.9);
+}
+
+.tech-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5em;
+}
+
+.tech-stack span {
+    padding: 0.4em 0.8em;
+    border-radius: 0.5em;
+    font-size: 0.85em;
+    color: var(--white);
+    background-color: var(--panel);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* ---------- Sprite player ----------
+   One PNG holding every frame side by side. The animation slides the
+   picture left one frame at a time (steps), like a flipbook.
+   Set per sprite in the HTML:
+     --frames    number of frames in the sheet
+     --ratio     one frame's width / height, e.g. 378 / 498
+     --max-w     largest size to show it at
+     --duration  seconds for one full loop                              */
+.sprite-player {
+    width: 100%;
+    max-width: var(--max-w, 378px);
+    aspect-ratio: var(--ratio, 378 / 498);
+    background-repeat: no-repeat;
+    background-size: calc(var(--frames) * 100%) 100%;
+    animation: play-sprite var(--duration, 3.8s) steps(var(--frames)) infinite;
+}
+
+@keyframes play-sprite {
+    from { background-position-x: 0%; }
+    to   { background-position-x: calc(100% * var(--frames) / (var(--frames) - 1)); }
+}
+
+@media (max-width: 767px) {
+    .showreel-item,
+    .showreel-item.reverse {
+        flex-direction: column;
+        gap: 1.5em;
     }
 }
 

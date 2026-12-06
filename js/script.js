@@ -242,6 +242,55 @@ setupCarousel(
 );
 
 // ==========================================================
+// CODING TAB: project cards reveal as you scroll
+// Runs the first time the Coding tab opens. It has to wait, because
+// ScrollTrigger can only measure elements that are visible.
+// ==========================================================
+let codingReady = false;
+
+// Sprite sheets are big, so each one is only loaded when its card appears
+function loadSprite(card) {
+    const sprite = card.querySelector("[data-sprite]");
+    if (sprite && !sprite.style.backgroundImage) {
+        sprite.style.backgroundImage = `url(${sprite.dataset.sprite})`;
+    }
+}
+
+function setupCodingTab() {
+    if (codingReady) return; // only set up once
+    codingReady = true;
+
+    const cards = gsap.utils.toArray(".showreel-item");
+    const arrow = document.getElementById("coding-arrow");
+
+    // 1. Start every card hidden and slightly lower
+    gsap.set(cards, { opacity: 0, y: 60 });
+
+    // 2. Reveal each card once, when its top reaches 80% of the screen height
+    cards.forEach((card, index) => {
+        ScrollTrigger.create({
+            trigger: card,
+            start: "top 80%",
+            once: true,
+            onEnter: () => {
+                gsap.to(card, { opacity: 1, y: 0, duration: 1, ease: "power2.out" });
+                loadSprite(card);
+
+                // The "scroll down" arrow has done its job after the first card
+                if (index === 0) {
+                    gsap.to(arrow, { opacity: 0, duration: 0.4, onComplete: () => { arrow.style.display = "none"; } });
+                }
+            }
+        });
+    });
+
+    // 3. Clicking the arrow scrolls to the first project
+    arrow.addEventListener("click", () => {
+        cards[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+}
+
+// ==========================================================
 // TABS: show one panel at a time
 // ==========================================================
 const tabButtons = document.querySelectorAll(".tab-btn");
@@ -261,6 +310,7 @@ tabButtons.forEach((button) => {
         tabButtons.forEach((b) => b.classList.toggle("active", b === button));
         tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
         stopHiddenMedia();
+        if (button.dataset.tab === "coding") setupCodingTab();
         scrollToUnderwater();
     });
 });

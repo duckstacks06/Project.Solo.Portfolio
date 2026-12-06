@@ -198,9 +198,42 @@
 
             <!-- ---------- CODING ---------- -->
             <div class="tab-panel hidden" id="coding">
-                <h2>Coding Skills</h2>
-                <p>Projects so far...</p>
-                <div class="png-video-player"></div>
+                <div class="coding-intro">
+                    <h2>Coding Skills</h2>
+                    <p>Projects so far... scroll to explore</p>
+                    <button class="scroll-arrow coding-arrow" id="coding-arrow" aria-label="Scroll to projects">›</button>
+                </div>
+
+                <div class="showreel-container">
+                    <!-- PROJECT 1: change data-sprite and the --variables to match your own sprite sheet -->
+                    <div class="showreel-item">
+                        <div class="showreel-media">
+                            <div class="sprite-player" data-sprite="../assets/duck.png"
+                                 style="--frames: 38; --ratio: 378 / 498; --max-w: 378px; --duration: 3.8s;"></div>
+                        </div>
+                        <div class="showreel-info">
+                            <span class="project-tag">Web Application</span>
+                            <h3>Project Solo Core</h3>
+                            <p>Built a high-performance interactive interface utilizing custom asset compilation. Optimized asset delivery pipeline to achieve instant UI responsiveness and seamless asset rendering tricks mimicking video containers.</p>
+                            <div class="tech-stack"><span>HTML5</span> <span>CSS3</span> <span>JavaScript</span></div>
+                        </div>
+                    </div>
+
+                    <!-- PROJECT 2: duck.png is a placeholder until you make this project's sprite sheet -->
+                    <div class="showreel-item reverse">
+                        <div class="showreel-media">
+                            <div class="sprite-player" data-sprite="../assets/duck.png"
+                                 style="--frames: 38; --ratio: 378 / 498; --max-w: 378px; --duration: 3.8s;"></div>
+                        </div>
+                        <div class="showreel-info">
+                            <span class="project-tag">Automation Script</span>
+                            <h3>Asset Compiler Engine</h3>
+                            <p>Developed a backend pipeline tool that automates frame splitting and sprite stitching. It compresses media payload sizes significantly, allowing massive improvements in initial page-load performance profiles.</p>
+                            <div class="tech-stack"><span>Node.js</span> <span>FFmpeg</span> <span>Python</span></div>
+                        </div>
+                    </div>
+
+                </div>
             </div>
             
 
