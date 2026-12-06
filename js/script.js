@@ -79,21 +79,6 @@ duckTimeline.to(".duck-graphic", {
 ].forEach(([cloud, duration, delay]) => {
     const wrapper = document.querySelector(`${cloud} .cloud-drift-wrapper`);
     if (!wrapper) return;
-    const tween = loop(gsap.fromTo(wrapper,
-    { x: -400 },
-    {
-        x: () => window.innerWidth + 400,
-        duration,
-        ease: "none",
-        repeat: -1,
-        delay,
-        invalidateOnRefresh: true,
-        onRepeat() {
-            console.log(cloud, "repeated at x:", gsap.getProperty(wrapper, "x"));
-        }
-    }
-));
-
     loop(gsap.fromTo(wrapper,
         { x: -400 },
         {
@@ -314,13 +299,9 @@ setupCarousel(
 
 // ==========================================================
 // CODING TAB: project cards reveal as you scroll
-// Runs the first time the Coding tab opens. It has to wait, because
-// ScrollTrigger can only measure elements that are visible.
 // ==========================================================
 let codingReady = false;
 
-// Sprite sheets are big, so a sprite is only loaded once its card has appeared,
-// and it is unloaded again when you leave the Coding tab.
 function loadSprite(card) {
     const sprite = card.querySelector("[data-sprite]");
     if (sprite && !sprite.style.backgroundImage) {
@@ -339,36 +320,12 @@ function unloadSprites() {
 }
 
 function setupCodingTab() {
-    if (codingReady) return; // only set up once
+    if (codingReady) return;
     codingReady = true;
 
     const cards = gsap.utils.toArray(".showreel-item");
-    const arrow = document.getElementById("tab-intro-arrow");
-    const arrowBounce = gsap.to(arrow, { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 });
 
-    // 1. Start every card hidden and slightly lower
-    gsap.set(cards, { opacity: 0, y: 60 });
-
-    // 2. Reveal each card once, when its top reaches 80% of the screen height
-    cards.forEach((card, index) => {
-        ScrollTrigger.create({
-            trigger: card,
-            start: "top 80%",
-            once: true,
-            onEnter: () => {
-                card.classList.add("is-revealed");
-                gsap.to(card, { opacity: 1, y: 0, duration: 1, ease: "power2.out" });
-                loadSprite(card);
-
-                // The "scroll down" arrow has done its job after the first card
-                if (index === 0) {
-                    gsap.to(arrow, { opacity: 0, duration: 0.4, onComplete: () => { arrowBounce.kill(); arrow.style.display = "none"; } });
-                }
-            }
-        });
-    });
-
-    // 3. Pause each sprite animation while it is off screen
+    // Pause each sprite animation while off screen
     const spriteWatcher = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
             entry.target.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
@@ -376,43 +333,25 @@ function setupCodingTab() {
     });
     document.querySelectorAll(".sprite-player").forEach((sprite) => spriteWatcher.observe(sprite));
 
-    // 4. Clicking the arrow scrolls to the first project
-    arrow.addEventListener("click", () => {
-        cards[0].scrollIntoView({ behavior: "smooth", block: "center" });
+    // Reveal project cards as they enter view
+    cards.forEach((card) => {
+        ScrollTrigger.create({
+            trigger: card,
+            start: "top 82%",
+            onEnter: () => {
+                if (card.classList.contains("is-revealed")) return;
+                card.classList.add("is-revealed");
+                gsap.to(card, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", clearProps: "transform" });
+                loadSprite(card);
+            }
+        });
     });
 }
 
 // ==========================================================
-// TABS: show one panel at a time
+// SHARED TAB INTROS, SCROLL REVEALS, & TAB SWITCHING
 // ==========================================================
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabPanels = document.querySelectorAll(".tab-panel");
-
-tabButtons.forEach((button) => {
-    button.addEventListener("click", () => {
-        tabButtons.forEach((b) => b.classList.toggle("active", b === button));
-        tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
-
-        underwaterNear = true;
-        syncPlayers(); // loads the open tab's player, empties the others
-
-        if (button.dataset.tab === "coding") {
-            setupCodingTab();
-            loadRevealedSprites();
-        } else {
-            unloadSprites(); // free the sprite sheets' memory
-        }
-
-        scrollToUnderwater();
-    });
-});
-
-// ==========================================================
-// SHARED TAB INTROS
-// ==========================================================
-
-// Bounce only the tab intro arrows cleanly (no conflicting entrance tween on y)
-gsap.to(".tab-intro-arrow", {
+const tabArrowBounce = gsap.to(".tab-intro-arrow", {
     y: 15,
     duration: 1,
     ease: "power1.inOut",
@@ -420,12 +359,18 @@ gsap.to(".tab-intro-arrow", {
     repeat: -1
 });
 
-// Smooth scroll from each tab intro arrow to its content
+function scrollToElement(selector) {
+    const target = document.querySelector(selector);
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    const y = rect.top + window.scrollY - 80;
+    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
+
 document.querySelectorAll(".tab-intro-arrow").forEach((arrow) => {
     arrow.addEventListener("click", () => {
-        const target = document.querySelector(arrow.dataset.target);
-        if (target) {
-            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        if (arrow.dataset.target) {
+            scrollToElement(arrow.dataset.target);
         }
     });
 });
@@ -449,52 +394,107 @@ function animateTabIntroText(panel) {
     );
 }
 
-// Hide skills dashboard & tab contents until scrolled into view inside each panel
-const tabContentSelector = [
+// Hide skills dashboard & tab contents on scroll (excluding .player-control-dashboard so controls stay visible)
+const revealSelector = [
     ".skills-dashboard",
     ".embed-shadow-container",
-    ".player-control-dashboard",
     ".track-title",
     ".showreel-item"
 ].join(", ");
 
-document.querySelectorAll(`.tab-panel ${tabContentSelector}`).forEach((el) => {
-    gsap.set(el, { opacity: 0, y: 32 });
+const revealElements = Array.from(document.querySelectorAll(`.tab-panel ${revealSelector}`));
+gsap.set(revealElements, { opacity: 0, y: 28 });
+
+function revealTabItem(el) {
+    if (el.dataset.revealed === "true") return;
+    el.dataset.revealed = "true";
+    el.classList.add("is-revealed");
 
     gsap.to(el, {
         opacity: 1,
         y: 0,
         duration: 0.65,
         ease: "power2.out",
-        clearProps: "transform",
-        scrollTrigger: {
-            trigger: el,
-            start: "top 85%",
-            once: true
+        clearProps: "transform"
+    });
+
+    loadSprite(el);
+}
+
+revealElements.forEach((el) => {
+    ScrollTrigger.create({
+        trigger: el,
+        start: "top 75%",
+        onEnter: () => revealTabItem(el)
+    });
+});
+
+function resetPanelReveals(panel) {
+    if (!panel) return;
+    panel.querySelectorAll(revealSelector).forEach((el) => {
+        el.dataset.revealed = "false";
+        el.classList.remove("is-revealed");
+        gsap.set(el, { opacity: 0, y: 28 });
+    });
+}
+
+function syncPanelReveals(panel) {
+    if (!panel) return;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    panel.querySelectorAll(revealSelector).forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < vh * 0.75 && rect.bottom > 0) {
+            revealTabItem(el);
         }
     });
-});
+}
 
-// Run intro text animation on initially visible panel
-animateTabIntroText(document.querySelector(".tab-panel:not(.hidden)"));
+// ==========================================================
+// TABS: show one panel at a time
+// ==========================================================
+const tabButtons = document.querySelectorAll(".tab-btn");
+const tabPanels = document.querySelectorAll(".tab-panel");
 
-// Replay intro text & refresh ScrollTrigger positions when switching tabs
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-        const panel = document.getElementById(btn.dataset.tab);
-        requestAnimationFrame(() => {
-            animateTabIntroText(panel);
+tabButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+        tabButtons.forEach((b) => b.classList.toggle("active", b === button));
+        tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
+
+        underwaterNear = true;
+        syncPlayers();
+
+        if (button.dataset.tab === "coding") {
+            setupCodingTab();
+            loadRevealedSprites();
+        } else {
+            unloadSprites();
+        }
+
+        const activePanel = document.getElementById(button.dataset.tab);
+        resetPanelReveals(activePanel);
+        scrollToUnderwater();
+
+        setTimeout(() => {
+            tabArrowBounce.restart();
             ScrollTrigger.refresh();
-        });
+            animateTabIntroText(activePanel);
+            syncPanelReveals(activePanel);
+        }, 50);
     });
 });
 
+window.addEventListener("scroll", () => {
+    syncPanelReveals(document.querySelector(".tab-panel:not(.hidden)"));
+}, { passive: true });
+
+// Initial intro animation on page load
+animateTabIntroText(document.querySelector(".tab-panel:not(.hidden)"));
 
 // ==========================================================
 // MISC: scrollTo
 // ==========================================================
-function scrollToUnderwater(){
-    document.querySelector(".underwater").scrollIntoView({ 
-            behavior: "smooth" 
-        });
+function scrollToUnderwater() {
+    document.querySelector(".underwater").scrollIntoView({
+        behavior: "smooth"
+    });
 }
