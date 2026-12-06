@@ -96,6 +96,7 @@
 /* The master positioning container frame for a cloud cluster */
 .cloud-container {
     position: absolute;
+    left: 0;
     width: 14em;
     height: 5em;
     z-index: -1;
@@ -143,30 +144,29 @@
    ========================================================== */
 .cloud-one {
     top: 5%;
-    transform: scale(0.7);
+    scale: 0.7;
 }
 
 .cloud-two {
     top: 10%;
-    transform: scale(1);
+    scale: 1;
 }
 
 .cloud-three {
     top: 25%;
-    left: 35%;
-    transform: scale(0.7);
+    scale: 0.7;
     z-index: -3;
 }
 
 .cloud-four {
     top: 30%;
-    right: 30%;
-    transform: scale(0.5); /* Tiny, very far away */
+    scale: 0.5; /* Tiny, very far away */
     z-index: -3;
 }
+
 .cloud-five {
     top: 20%;
-    transform: scale(0.5);
+    scale: 0.5;
 }
 
 /* ==========================================================
@@ -512,7 +512,9 @@
    ========================================================== */
 
 /* Tall intro so the first card starts below the fold (you must scroll to see it) */
-.coding-intro {
+.coding-intro,
+.youtube-intro,
+.music-intro {
     min-height: 75vh;
     display: flex;
     flex-direction: column;

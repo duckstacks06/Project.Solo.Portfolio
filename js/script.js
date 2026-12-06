@@ -74,12 +74,37 @@ duckTimeline.to(".duck-graphic", {
     [".cloud-one",   25, -5],
     [".cloud-two",   40, -15],
     [".cloud-three", 50, -25],
-    [".cloud-four",  30, 0],
-    [".cloud-five",  40, 0]
+    [".cloud-four",  30, -12],
+    [".cloud-five",  40, -30]
 ].forEach(([cloud, duration, delay]) => {
-    loop(gsap.fromTo(`${cloud} .cloud-drift-wrapper`,
-        { x: -200 },
-        { x: window.innerWidth + 200, duration, ease: "none", repeat: -1, delay }
+    const wrapper = document.querySelector(`${cloud} .cloud-drift-wrapper`);
+    if (!wrapper) return;
+    const tween = loop(gsap.fromTo(wrapper,
+    { x: -400 },
+    {
+        x: () => window.innerWidth + 400,
+        duration,
+        ease: "none",
+        repeat: -1,
+        delay,
+        invalidateOnRefresh: true,
+        onRepeat() {
+            console.log(cloud, "repeated at x:", gsap.getProperty(wrapper, "x"));
+        }
+    }
+));
+
+    loop(gsap.fromTo(wrapper,
+        { x: -400 },
+        {
+            x: () => window.innerWidth + 400,
+            duration,
+            ease: "none",
+            repeat: -1,
+            delay,
+            invalidateOnRefresh: true
+            
+        }
     ));
 });
 
