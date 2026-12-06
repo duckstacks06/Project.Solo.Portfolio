@@ -17,78 +17,40 @@ const tracks = [
 ];
 
 // ==========================================================
-// AMBIENT ANIMATION
+// AMBIENT ANIMATION (surface scene)
+// Every looping tween is saved in surfaceTweens, so they can all be
+// paused while the underwater section covers the surface.
 // ==========================================================
+const surfaceTweens = [];
+const loop = (tween) => { surfaceTweens.push(tween); return tween; };
 
-// INFINITE SUN RAYS ROTATION LOOP
-gsap.to(".rays", {
-    rotation: 360,
-    duration: 25,
-    ease: "none",
-    repeat: -1      
+// Sun rays spin
+loop(gsap.to(".rays", { rotation: 360, duration: 25, ease: "none", repeat: -1 }));
+
+// The scroll arrow on the surface bounces (the coding tab's arrow is handled in setupCodingTab)
+loop(gsap.to(".scroll-arrow:not(.coding-arrow)", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
+
+// Clouds drift across the screen: [cloud, seconds per crossing, start offset]
+[
+    [".cloud-one",   25, -5],
+    [".cloud-two",   40, -15],
+    [".cloud-three", 50, -25],
+    [".cloud-four",  30, 0],
+    [".cloud-five",  40, 0]
+].forEach(([cloud, duration, delay]) => {
+    loop(gsap.fromTo(`${cloud} .cloud-drift-wrapper`,
+        { x: -200 },
+        { x: window.innerWidth + 200, duration, ease: "none", repeat: -1, delay }
+    ));
 });
 
-// INFINITE SCROLL ARROW BOUNCE LOOP
-gsap.to(".scroll-arrow", {
-    y: 15, 
-    duration: 1,
-    ease: "power1.inOut",
-    yoyo: true,    
-    repeat: -1
-});
-
-// INFINITE CLOUD HORIZONTAL DRIFT LOOPS
-// Loops them across the screen width smoothly
-gsap.fromTo(".cloud-one .cloud-drift-wrapper", 
-    { x: -200 }, 
-    { x: window.innerWidth + 200, duration: 25, ease: "none", repeat: -1, delay: -5 }
-);
-
-gsap.fromTo(".cloud-two .cloud-drift-wrapper", 
-    { x: -200 }, 
-    { x: window.innerWidth + 200, duration: 40, ease: "none", repeat: -1, delay: -15 }
-);
-
-gsap.fromTo(".cloud-three .cloud-drift-wrapper", 
-    { x: -200 }, 
-    { x: window.innerWidth + 200, duration: 50, ease: "none", repeat: -1, delay: -25 }
-);
-gsap.fromTo(".cloud-four .cloud-drift-wrapper", 
-    { x: -200 }, 
-    { x: window.innerWidth + 200, duration: 30, ease: "none", repeat: -1 }
-);
-gsap.fromTo(".cloud-five .cloud-drift-wrapper", 
-    { x: -200 }, 
-    { x: window.innerWidth + 200, duration: 40, ease: "none", repeat: -1 }
-);
-
-// INFINITE WAVE LAYER BOBBING ENGINE
-// Backdrop Wave: Slow, deep background rolling cycle
-gsap.to(".wave-backdrop .wave-drift-wrapper", {
-    x: "-80px",       
-    duration: 9,
-    ease: "power1.out",  
-    yoyo: true,       
-    repeat: -1        
-});
-
-// Middle Wave: Average speed mid-layer current
-gsap.to(".wave-middle .wave-drift-wrapper", {
-    x: "-80px",
-    duration: 6.5,
-    ease: "power1.out",
-    yoyo: true,   
-    repeat: -1
-});
-
-// Foreground Wave: Breezy, fast-moving shore line flow
-gsap.to(".wave-foreground .wave-drift-wrapper", {
-    x: "-80px",
-    duration: 4,
-    ease: "power1.out",
-    yoyo: true,   
-    repeat: -1
-
+// Waves roll back and forth: [wave, seconds per roll]
+[
+    [".wave-backdrop",   9],
+    [".wave-middle",     6.5],
+    [".wave-foreground", 4]
+].forEach(([wave, duration]) => {
+    loop(gsap.to(`${wave} .wave-drift-wrapper`, { x: "-80px", duration, ease: "power1.out", yoyo: true, repeat: -1 }));
 });
 
 // ==========================================================
@@ -105,6 +67,25 @@ gsap.registerPlugin(ScrollTrigger);
         pinSpacing: false,
         anticipatePin: 1
     });
+});
+
+// ==========================================================
+// PAUSE THE SURFACE WHEN IT IS COVERED
+// Once the underwater section fills the screen, nobody can see the
+// clouds, waves and sun, so there is no reason to keep animating them.
+// ==========================================================
+let surfaceActive = true;
+
+function setSurfaceActive(active) {
+    surfaceActive = active;
+    surfaceTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
+}
+
+ScrollTrigger.create({
+    trigger: ".underwater",
+    start: "top top",
+    onEnter: () => setSurfaceActive(false),
+    onLeaveBack: () => setSurfaceActive(true)
 });
 
 // ==========================================================
@@ -135,6 +116,8 @@ document.querySelectorAll("[data-reveal]").forEach((element) => {
 const parallaxLayers = document.querySelectorAll("[data-speed]");
 
 document.addEventListener("mousemove", (event) => {
+    if (!surfaceActive) return; // the surface is covered, so there is nothing to move
+
     const mouseX = innerWidth / 2 - event.clientX;
     const mouseY = innerHeight / 2 - event.clientY;
 
@@ -198,15 +181,41 @@ function setupCarousel(panelId, getItems, showItem) {
     };
 }
 
-// ---------- YouTube ----------
+// ---------- Players: only loaded when they are needed ----------
+// An embedded YouTube or SoundCloud player is heavy (tens of MB of RAM each).
+// An iframe only gets its real address while its tab is open and the underwater
+// section is close. Otherwise it points at "about:blank" (an empty page).
 const videoPlayer = document.getElementById("video-player");
+const songPlayer = document.getElementById("song-player");
+const trackTitle = document.getElementById("track-title");
+let underwaterNear = false;
+
+function syncPlayers() {
+    [videoPlayer, songPlayer].forEach((iframe) => {
+        const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
+        const shouldLoad = underwaterNear && tabIsOpen && iframe.dataset.src;
+        const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
+        if (iframe.getAttribute("src") !== wanted) iframe.setAttribute("src", wanted);
+    });
+}
+
+// Start loading the players a little before the underwater section arrives
+ScrollTrigger.create({
+    trigger: ".underwater",
+    start: "top 60%",
+    once: true,
+    onEnter: () => { underwaterNear = true; syncPlayers(); }
+});
+
+// ---------- YouTube ----------
 let currentCategory = "gaming";
 
 const videoCarousel = setupCarousel(
     "youtube",
     () => videoPlaylists[currentCategory],
     (videoId) => {
-        videoPlayer.src = `https://www.youtube.com/embed/${videoId}`;
+        videoPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}`;
+        syncPlayers();
     }
 );
 
@@ -221,9 +230,6 @@ document.querySelectorAll(".category-btn").forEach((button) => {
 });
 
 // ---------- SoundCloud ----------
-const songPlayer = document.getElementById("song-player");
-const trackTitle = document.getElementById("track-title");
-
 function soundcloudSrc(trackId) {
     // The player needs the track's API address, encoded to sit inside the "url=" part
     const trackUrl = `https://api.soundcloud.com/tracks/soundcloud%3Atracks%3A${trackId}`;
@@ -236,8 +242,9 @@ setupCarousel(
     "music",
     () => tracks,
     (track) => {
-        songPlayer.src = soundcloudSrc(track.id);
+        songPlayer.dataset.src = soundcloudSrc(track.id);
         trackTitle.textContent = track.title;
+        syncPlayers();
     }
 );
 
@@ -248,12 +255,23 @@ setupCarousel(
 // ==========================================================
 let codingReady = false;
 
-// Sprite sheets are big, so each one is only loaded when its card appears
+// Sprite sheets are big, so a sprite is only loaded once its card has appeared,
+// and it is unloaded again when you leave the Coding tab.
 function loadSprite(card) {
     const sprite = card.querySelector("[data-sprite]");
     if (sprite && !sprite.style.backgroundImage) {
         sprite.style.backgroundImage = `url(${sprite.dataset.sprite})`;
     }
+}
+
+function loadRevealedSprites() {
+    document.querySelectorAll(".showreel-item.is-revealed").forEach(loadSprite);
+}
+
+function unloadSprites() {
+    document.querySelectorAll(".sprite-player").forEach((sprite) => {
+        sprite.style.backgroundImage = "";
+    });
 }
 
 function setupCodingTab() {
@@ -262,6 +280,7 @@ function setupCodingTab() {
 
     const cards = gsap.utils.toArray(".showreel-item");
     const arrow = document.getElementById("coding-arrow");
+    const arrowBounce = gsap.to(arrow, { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 });
 
     // 1. Start every card hidden and slightly lower
     gsap.set(cards, { opacity: 0, y: 60 });
@@ -273,18 +292,27 @@ function setupCodingTab() {
             start: "top 80%",
             once: true,
             onEnter: () => {
+                card.classList.add("is-revealed");
                 gsap.to(card, { opacity: 1, y: 0, duration: 1, ease: "power2.out" });
                 loadSprite(card);
 
                 // The "scroll down" arrow has done its job after the first card
                 if (index === 0) {
-                    gsap.to(arrow, { opacity: 0, duration: 0.4, onComplete: () => { arrow.style.display = "none"; } });
+                    gsap.to(arrow, { opacity: 0, duration: 0.4, onComplete: () => { arrowBounce.kill(); arrow.style.display = "none"; } });
                 }
             }
         });
     });
 
-    // 3. Clicking the arrow scrolls to the first project
+    // 3. Pause each sprite animation while it is off screen
+    const spriteWatcher = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            entry.target.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+        });
+    });
+    document.querySelectorAll(".sprite-player").forEach((sprite) => spriteWatcher.observe(sprite));
+
+    // 4. Clicking the arrow scrolls to the first project
     arrow.addEventListener("click", () => {
         cards[0].scrollIntoView({ behavior: "smooth", block: "center" });
     });
@@ -296,21 +324,21 @@ function setupCodingTab() {
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabPanels = document.querySelectorAll(".tab-panel");
 
-// Reloading a hidden iframe stops its audio/video, so media doesn't keep playing in the background
-function stopHiddenMedia() {
-    [videoPlayer, songPlayer].forEach((iframe) => {
-        if (iframe.closest(".tab-panel").classList.contains("hidden")) {
-            iframe.src = iframe.src;
-        }
-    });
-}
-
 tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
         tabButtons.forEach((b) => b.classList.toggle("active", b === button));
         tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
-        stopHiddenMedia();
-        if (button.dataset.tab === "coding") setupCodingTab();
+
+        underwaterNear = true;
+        syncPlayers(); // loads the open tab's player, empties the others
+
+        if (button.dataset.tab === "coding") {
+            setupCodingTab();
+            loadRevealedSprites();
+        } else {
+            unloadSprites(); // free the sprite sheets' memory
+        }
+
         scrollToUnderwater();
     });
 });
