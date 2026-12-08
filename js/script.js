@@ -641,6 +641,49 @@ window.addEventListener("scroll", () => {
 animateTabIntroText(document.querySelector(".tab-panel:not(.hidden)"));
 
 // ==========================================================
+// CTA FOOTER: anti-scrape email reveal & copy
+// ==========================================================
+const emailActionBtn = document.getElementById("email-action-btn");
+const emailOutput = document.getElementById("email-output");
+
+let emailRevealed = false;
+
+function getProtectedEmail() {
+    const user = ["roa", "inquiries"].join(".");
+    const domain = ["gmail", "com"].join(".");
+    return `${user}@${domain}`;
+}
+
+if (emailActionBtn && emailOutput) {
+    emailActionBtn.addEventListener("click", async () => {
+        const address = getProtectedEmail();
+
+        if (!emailRevealed) {
+            emailRevealed = true;
+            emailOutput.textContent = address;
+            emailActionBtn.textContent = "Copy Email";
+            if (typeof playSfx === "function") {
+                playSfx("click");
+            }
+            return;
+        }
+
+        try {
+            await navigator.clipboard.writeText(address);
+            emailOutput.textContent = `${address} — copied!`;
+            emailActionBtn.textContent = "Copied!";
+        } catch {
+            emailOutput.textContent = address;
+            emailActionBtn.textContent = "Copy Email";
+        }
+
+        if (typeof playSfx === "function") {
+            playSfx("click");
+        }
+    });
+}
+
+// ==========================================================
 // MISC: scrollTo
 // ==========================================================
 function scrollToUnderwater() {
