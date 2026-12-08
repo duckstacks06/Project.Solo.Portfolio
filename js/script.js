@@ -86,9 +86,7 @@ duckTimeline.to(".duck-graphic", {
             duration,
             ease: "none",
             repeat: -1,
-            delay,
-            invalidateOnRefresh: true
-            
+            delay
         }
     ));
 });
@@ -307,8 +305,7 @@ function spawnBubbles(count = 22) {
                 duration,
                 ease: "sine.inOut",
                 repeat: -1,
-                delay: -gsap.utils.random(0, duration),
-                invalidateOnRefresh: true
+                delay: -gsap.utils.random(0, duration)
             }
         );
 
