@@ -446,6 +446,7 @@ document.querySelectorAll(".tab-intro-arrow").forEach((arrow) => {
     arrow.addEventListener("click", () => {
         if (arrow.dataset.target) {
             scrollToElement(arrow.dataset.target);
+            playSfx("click");
         }
     });
 });
