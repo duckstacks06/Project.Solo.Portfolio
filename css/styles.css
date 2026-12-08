@@ -253,7 +253,7 @@
 
 
 /* ==========================================================
-   BOUNCING SCROLL ARROW LAYOUT
+   BOUNCING SCROLL ARROW LAYOUT / AUDIO BUTTON
    ========================================================== */
 .scroll-arrow {
     position: absolute;
@@ -270,6 +270,28 @@
     color: #f0f0f0;
     cursor: pointer;
     user-select: none;
+}
+
+.audio-toggle {
+    position: fixed;
+    top: 1.25rem;
+    right: 1.25rem;
+    z-index: 200;
+    padding: 0.45rem 1rem;
+    border-radius: 1000px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background-color: var(--panel);
+    color: var(--white);
+    font-family: monospace;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+}
+
+.audio-toggle:hover {
+    background-color: #ffffff;
+    color: var(--ink);
 }
 
 /* ==========================================================

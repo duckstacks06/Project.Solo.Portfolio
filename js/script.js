@@ -191,6 +191,79 @@ if (scrollArrow) {
     scrollArrow.addEventListener("click", () => {
         // Smoothly scrolls your window viewport directly down to the underwater container boundary
         scrollToUnderwater();
+        playSfx("click");
+    });
+}
+
+// ==========================================================
+// BACKGROUND MUSIC & SOUND EFFECTS
+// ==========================================================
+const bgm = new Audio("assets/VENUS.mp3");
+bgm.loop = true;
+bgm.volume = 0.0;
+
+const sfx = {
+    click: new Audio("assets/pickUpItem.wav"),
+    tab:   new Audio("assets/click.wav")
+};
+Object.values(sfx).forEach((sound) => {
+    sound.volume = 0.35;
+});
+
+function playSfx(name) {
+    const sound = sfx[name];
+    if (!sound) return;
+    sound.currentTime = 0; // rewind so rapid clicks still play
+    sound.play().catch(() => {});
+}
+
+const musicToggleBtn = document.getElementById("music-toggle");
+let musicStartedByUser = false;
+let userMuted = false;
+
+function updateMusicButton() {
+    if (!musicToggleBtn) return;
+    const isPlaying = !bgm.paused;
+    musicToggleBtn.textContent = isPlaying ? "Music: On" : "Music: Off";
+}
+
+function tryStartBgm() {
+    if (userMuted) return Promise.resolve(false);
+    return bgm.play().then(() => {
+        musicStartedByUser = true;
+        updateMusicButton();
+        return true;
+    }).catch(() => {
+        updateMusicButton();
+        return false;
+    });
+}
+
+// Attempt autoplay on load
+tryStartBgm();
+
+// If autoplay was blocked, start on the first interaction anywhere on the page
+function unlockAudioOnFirstGesture() {
+    if (!musicStartedByUser && !userMuted) {
+        tryStartBgm();
+    }
+}
+document.addEventListener("pointerdown", unlockAudioOnFirstGesture, { once: true });
+document.addEventListener("keydown", unlockAudioOnFirstGesture, { once: true });
+
+// Toggle play / pause on button click
+if (musicToggleBtn) {
+    musicToggleBtn.addEventListener("click", (event) => {
+        event.stopPropagation();
+        playSfx("click");
+        if (bgm.paused) {
+            userMuted = false;
+            tryStartBgm();
+        } else {
+            userMuted = true;
+            bgm.pause();
+            updateMusicButton();
+        }
     });
 }
 
@@ -218,6 +291,7 @@ function setupCarousel(panelId, getItems, showItem) {
     function move(step) {
         const length = getItems().length;
         index = (index + step + length) % length; // wraps around at both ends
+        playSfx("click");
         render();
     }
 
@@ -272,6 +346,7 @@ document.querySelectorAll(".category-btn").forEach((button) => {
     button.addEventListener("click", () => {
         document.querySelectorAll(".category-btn").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
+        playSfx("tab");
 
         currentCategory = button.dataset.category;
         videoCarousel.reset(); // start the new playlist from video 1
@@ -472,6 +547,7 @@ tabButtons.forEach((button) => {
 
         const activePanel = document.getElementById(button.dataset.tab);
         resetPanelReveals(activePanel);
+        playSfx("tab");
         scrollToUnderwater();
 
         setTimeout(() => {
