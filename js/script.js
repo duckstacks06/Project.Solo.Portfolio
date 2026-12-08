@@ -196,7 +196,8 @@ if (scrollArrow) {
 // ==========================================================
 // BACKGROUND MUSIC & SOUND EFFECTS
 // ==========================================================
-const bgm = new Audio("assets/VENUS.mp3");
+// Really happy how my beat turned out
+const bgm = new Audio("assets/Lo-Fees.mp3");
 bgm.loop = true;
 bgm.volume = 0.20;
 
