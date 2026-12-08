@@ -198,7 +198,7 @@ if (scrollArrow) {
 // ==========================================================
 const bgm = new Audio("assets/VENUS.mp3");
 bgm.loop = true;
-bgm.volume = 0.0;
+bgm.volume = 0.20;
 
 const sfx = {
     click: new Audio("assets/pickUpItem.wav"),
