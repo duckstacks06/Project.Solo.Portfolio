@@ -251,6 +251,35 @@
     mask-position: 40px 0;
 }
 
+/* ==========================================================
+   BUBBLES
+   ========================================================== */
+
+.underwater {
+    background-color: var(--water);
+    position: relative;
+    min-height: 100vh;
+    padding: 3rem 0;
+    font-size: 0.8rem;
+    overflow-x: clip;
+}
+
+.bubble-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 65%, rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    will-change: transform, opacity;
+}
 
 /* ==========================================================
    BOUNCING SCROLL ARROW LAYOUT / AUDIO BUTTON
@@ -304,8 +333,9 @@
     padding: 3rem 0;
     font-size: 0.8rem;
 }
-
 .tab-container {
+    position: relative;
+    z-index: 2;
     width: 90%;
     max-width: 60em;
     margin: 3em auto;
@@ -314,7 +344,12 @@
     color: var(--white);
 }
 
-.tab-panel { text-align: center; }
+.tab-panel {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+}
+
 .tab-panel.hidden { display: none; }
 
 .tab-panel h2 {

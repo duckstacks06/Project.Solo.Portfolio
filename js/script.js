@@ -268,6 +268,82 @@ if (musicToggleBtn) {
 }
 
 // ==========================================================
+// UNDERWATER BUBBLES: soft rising particles with gentle sway
+// ==========================================================
+const bubbleLayer = document.querySelector(".bubble-layer");
+const bubbleTweens = [];
+let underwaterVisible = false;
+
+function spawnBubbles(count = 22) {
+    if (!bubbleLayer || typeof gsap === "undefined") return;
+
+    for (let i = 0; i < count; i++) {
+        const bubble = document.createElement("span");
+        bubble.className = "bubble";
+
+        const size = gsap.utils.random(6, 22);
+        const startXPercent = gsap.utils.random(2, 98);
+        const swayPx = gsap.utils.random(12, 34) * (Math.random() < 0.5 ? -1 : 1);
+        const duration = gsap.utils.random(5, 11);
+        const maxOpacity = gsap.utils.random(0.25, 0.65);
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${startXPercent}%`;
+
+        bubbleLayer.appendChild(bubble);
+
+        const riseTween = gsap.fromTo(
+            bubble,
+            { y: 40, x: 0, opacity: 0 },
+            {
+                y: () => -(bubbleLayer.clientHeight + 60),
+                x: swayPx,
+                keyframes: [
+                    { opacity: maxOpacity, duration: duration * 0.2, ease: "sine.out" },
+                    { opacity: maxOpacity, duration: duration * 0.6, ease: "none" },
+                    { opacity: 0, duration: duration * 0.2, ease: "sine.in" }
+                ],
+                duration,
+                ease: "sine.inOut",
+                repeat: -1,
+                delay: -gsap.utils.random(0, duration),
+                invalidateOnRefresh: true
+            }
+        );
+
+        // Subtle horizontal wobble along the rise
+        const swayTween = gsap.to(bubble, {
+            x: `+=${swayPx}`,
+            duration: gsap.utils.random(1.8, 3.2),
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1
+        });
+
+        bubbleTweens.push(riseTween, swayTween);
+    }
+}
+
+function setBubblesActive(active) {
+    underwaterVisible = active;
+    bubbleTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
+}
+
+spawnBubbles(22);
+setBubblesActive(false);
+
+ScrollTrigger.create({
+    trigger: ".underwater",
+    start: "top bottom",
+    end: "bottom top",
+    onEnter: () => setBubblesActive(true),
+    onEnterBack: () => setBubblesActive(true),
+    onLeave: () => setBubblesActive(false),
+    onLeaveBack: () => setBubblesActive(false)
+});
+
+// ==========================================================
 // CAROUSEL: one reusable function for BOTH the video and song players
 // panelId  -> which tab panel it lives in
 // getItems -> returns the current list of things to cycle through
