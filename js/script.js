@@ -17,11 +17,10 @@ const tracks = [
 ];
 
 // YouTube ids of the videos in my AMV showreel (from my music channel).
-// The id is the part after "v=" in a video link: youtube.com/watch?v=THIS_PART
 const amvVideos = [
-    "YOUR_AMV_ID_1",
-    "YOUR_AMV_ID_2",
-    "YOUR_AMV_ID_3"
+    "Bd4PeHCs2vA",
+    "A-GrzJYYhMw",
+    "XEfB543hHKo"
 ];
 
 // ==========================================================
