@@ -664,6 +664,16 @@
     border: 0 !important;
     outline: 0 !important;
 }
+.video-graphic, .NAC {
+    width: 110%;
+    height: 110%;   
+}
+.NAC {
+    position: absolute;
+    top: 0;   /* Aligns it perfectly to the top edge */
+    left: -100;  /* Aligns it perfectly to the left edge */
+    z-index: 10; /* Ensures it sits on top of the video */
+}
 
 /* ---------- Sprite player ----------
    One PNG holding every frame side by side. The animation slides the
