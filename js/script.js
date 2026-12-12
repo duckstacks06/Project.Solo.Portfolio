@@ -400,7 +400,8 @@ let underwaterNear = false;
 function syncPlayers() {
     [videoPlayer, songPlayer, amvPlayer].forEach((iframe) => {
         const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
-        const shouldLoad = underwaterNear && tabIsOpen && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
+        const appeared = iframe.closest(".embed-shadow-container").classList.contains("is-visible");
+        const shouldLoad = underwaterNear && tabIsOpen && appeared && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
         const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
         if (iframe.getAttribute("src") !== wanted) iframe.setAttribute("src", wanted);
     });
@@ -592,7 +593,11 @@ function revealTabItem(el) {
         y: 0,
         duration: 0.65,
         ease: "power2.out",
-        clearProps: "transform"
+        clearProps: "transform",
+        onComplete: () => {
+            el.classList.add("is-visible"); // the fade-in has finished
+            syncPlayers();                  // players load only now
+        }
     });
 
     loadSprite(el);
@@ -611,6 +616,7 @@ function resetPanelReveals(panel) {
     panel.querySelectorAll(revealSelector).forEach((el) => {
         el.dataset.revealed = "false";
         el.classList.remove("is-revealed");
+        el.classList.remove("is-visible");
         gsap.set(el, { opacity: 0, y: 28 });
     });
 }
@@ -638,7 +644,6 @@ tabButtons.forEach((button) => {
         tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
 
         underwaterNear = true;
-        syncPlayers();
 
         if (button.dataset.tab === "coding") {
             setupCodingTab();
@@ -649,6 +654,7 @@ tabButtons.forEach((button) => {
 
         const activePanel = document.getElementById(button.dataset.tab);
         resetPanelReveals(activePanel);
+        syncPlayers(); // loads the open tab's players once they have appeared, empties the others
         playSfx("tab");
         scrollToUnderwater();
 
