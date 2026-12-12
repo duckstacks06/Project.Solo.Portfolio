@@ -274,6 +274,86 @@ if (musicToggleBtn) {
 }
 
 // ==========================================================
+// PLAYER ELEMENTS & AUTO-PAUSE BGM WHEN MEDIA PLAYS
+// ==========================================================
+const videoPlayer = document.getElementById("video-player");
+const songPlayer = document.getElementById("song-player");
+const amvPlayer = document.getElementById("amv-player");
+if (amvPlayer) {
+    amvPlayer.dataset.nearScreen = "false"; // the AMV player loads only when you scroll close to it
+}
+const trackTitle = document.getElementById("track-title");
+let underwaterNear = false;
+let bgmAutoPaused = false;
+
+function pauseBgmForMedia() {
+    if (!bgm.paused) {
+        bgmAutoPaused = true;
+        bgm.pause();
+        updateMusicButton();
+    }
+}
+
+function resumeBgmAfterMedia() {
+    if (bgmAutoPaused && !userMuted) {
+        bgmAutoPaused = false;
+        tryStartBgm();
+    }
+}
+
+// 1. SoundCloud Widget API hook
+function bindSoundCloudEvents() {
+    if (!window.SC || !songPlayer || songPlayer.dataset.scBound === "true") return;
+    if (!songPlayer.getAttribute("src") || songPlayer.getAttribute("src") === "about:blank") return;
+
+    const widget = window.SC.Widget(songPlayer);
+    widget.bind(window.SC.Widget.Events.PLAY, pauseBgmForMedia);
+    widget.bind(window.SC.Widget.Events.PAUSE, resumeBgmAfterMedia);
+    widget.bind(window.SC.Widget.Events.FINISH, resumeBgmAfterMedia);
+    songPlayer.dataset.scBound = "true";
+}
+
+if (songPlayer) {
+    songPlayer.addEventListener("load", bindSoundCloudEvents);
+}
+
+// 2. YouTube IFrame API hook (handles both #video-player and #amv-player)
+const ytPlayers = {};
+
+function initYouTubePlayers() {
+    if (!window.YT || !window.YT.Player) return;
+
+    ["video-player", "amv-player"].forEach((id) => {
+        const iframe = document.getElementById(id);
+        if (!iframe || ytPlayers[id]) return;
+        const src = iframe.getAttribute("src");
+        if (!src || src === "about:blank") return;
+
+        ytPlayers[id] = new window.YT.Player(id, {
+            events: {
+                onStateChange: (event) => {
+                    if (event.data === window.YT.PlayerState.PLAYING) {
+                        pauseBgmForMedia();
+                    } else if (
+                        event.data === window.YT.PlayerState.PAUSED ||
+                        event.data === window.YT.PlayerState.ENDED
+                    ) {
+                        resumeBgmAfterMedia();
+                    }
+                }
+            }
+        });
+    });
+}
+
+window.onYouTubeIframeAPIReady = initYouTubePlayers;
+
+[videoPlayer, amvPlayer].forEach((iframe) => {
+    if (!iframe) return;
+    iframe.addEventListener("load", initYouTubePlayers);
+});
+
+// ==========================================================
 // UNDERWATER BUBBLES: soft rising particles with gentle sway
 // ==========================================================
 const bubbleLayer = document.querySelector(".bubble-layer");
@@ -389,21 +469,24 @@ function setupCarousel(panelId, getItems, showItem) {
 // An embedded YouTube or SoundCloud player is heavy (tens of MB of RAM each).
 // An iframe only gets its real address while its tab is open and the underwater
 // section is close. Otherwise it points at "about:blank" (an empty page).
-const videoPlayer = document.getElementById("video-player");
-const songPlayer = document.getElementById("song-player");
-const amvPlayer = document.getElementById("amv-player");
-amvPlayer.dataset.nearScreen = "false"; // the AMV player loads only when you scroll close to it
-const trackTitle = document.getElementById("track-title");
-let underwaterNear = false;
-
 function syncPlayers() {
     [videoPlayer, songPlayer, amvPlayer].forEach((iframe) => {
+        if (!iframe) return;
         const container = iframe.closest(".embed-shadow-container");
         const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
         const appeared = container ? (container.classList.contains("is-visible") || container.classList.contains("is-revealed")) : true;
         const shouldLoad = underwaterNear && tabIsOpen && appeared && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
         const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
-        if (iframe.getAttribute("src") !== wanted) iframe.setAttribute("src", wanted);
+
+        if (iframe.getAttribute("src") !== wanted) {
+            if (iframe.id && ytPlayers[iframe.id]) {
+                delete ytPlayers[iframe.id];
+            }
+            if (iframe === songPlayer) {
+                iframe.dataset.scBound = "false";
+            }
+            iframe.setAttribute("src", wanted);
+        }
     });
 }
 
@@ -423,9 +506,11 @@ const videoCarousel = setupCarousel(
     "youtube",
     () => videoPlaylists[currentCategory],
     (videoId) => {
-        if (videoId === activeVideoId && videoPlayer.dataset.src) return;
+        if (videoId === activeVideoId && videoPlayer && videoPlayer.dataset.src) return;
         activeVideoId = videoId;
-        videoPlayer.dataset.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+        if (videoPlayer) {
+            videoPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+        }
         requestAnimationFrame(() => syncPlayers());
     }
 );
@@ -458,8 +543,12 @@ setupCarousel(
     "song-showreel",
     () => tracks,
     (track) => {
-        songPlayer.dataset.src = soundcloudSrc(track.id);
-        trackTitle.textContent = track.title;
+        if (songPlayer) {
+            songPlayer.dataset.src = soundcloudSrc(track.id);
+        }
+        if (trackTitle) {
+            trackTitle.textContent = track.title;
+        }
         syncPlayers();
     }
 );
@@ -469,16 +558,21 @@ setupCarousel(
     "amv-showreel",
     () => amvVideos,
     (videoId) => {
-        amvPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}`;
+        if (amvPlayer) {
+            amvPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
+        }
         syncPlayers();
     }
 );
 
 // Load the AMV player only while its section is within half a screen of the view
-new IntersectionObserver(([entry]) => {
-    amvPlayer.dataset.nearScreen = entry.isIntersecting ? "true" : "false";
-    syncPlayers();
-}, { rootMargin: "50% 0px" }).observe(document.getElementById("amv-showreel"));
+const amvShowreelEl = document.getElementById("amv-showreel");
+if (amvShowreelEl && amvPlayer) {
+    new IntersectionObserver(([entry]) => {
+        amvPlayer.dataset.nearScreen = entry.isIntersecting ? "true" : "false";
+        syncPlayers();
+    }, { rootMargin: "50% 0px" }).observe(amvShowreelEl);
+}
 
 // ==========================================================
 // CODING TAB: project cards reveal as you scroll
