@@ -398,8 +398,9 @@ let underwaterNear = false;
 
 function syncPlayers() {
     [videoPlayer, songPlayer, amvPlayer].forEach((iframe) => {
+        const container = iframe.closest(".embed-shadow-container");
         const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
-        const appeared = iframe.closest(".embed-shadow-container").classList.contains("is-visible");
+        const appeared = container ? (container.classList.contains("is-visible") || container.classList.contains("is-revealed")) : true;
         const shouldLoad = underwaterNear && tabIsOpen && appeared && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
         const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
         if (iframe.getAttribute("src") !== wanted) iframe.setAttribute("src", wanted);
@@ -416,24 +417,31 @@ ScrollTrigger.create({
 
 // ---------- YouTube ----------
 let currentCategory = "gaming";
+let activeVideoId = "";
 
 const videoCarousel = setupCarousel(
     "youtube",
     () => videoPlaylists[currentCategory],
     (videoId) => {
-        videoPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}`;
-        syncPlayers();
+        if (videoId === activeVideoId && videoPlayer.dataset.src) return;
+        activeVideoId = videoId;
+        videoPlayer.dataset.src = `https://www.youtube-nocookie.com/embed/${videoId}`;
+        requestAnimationFrame(() => syncPlayers());
     }
 );
 
 document.querySelectorAll(".category-btn").forEach((button) => {
     button.addEventListener("click", () => {
+        if (button.classList.contains("active")) return;
+
         document.querySelectorAll(".category-btn").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
         playSfx("tab");
 
         currentCategory = button.dataset.category;
-        videoCarousel.reset(); // start the new playlist from video 1
+        requestAnimationFrame(() => {
+            videoCarousel.reset();
+        });
     });
 });
 
@@ -659,6 +667,11 @@ const tabPanels = document.querySelectorAll(".tab-panel");
 
 tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
+        if (button.classList.contains("active")) {
+            scrollToUnderwater();
+            return;
+        }
+
         tabButtons.forEach((b) => b.classList.toggle("active", b === button));
         tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
 
