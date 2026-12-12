@@ -302,19 +302,36 @@ function resumeBgmAfterMedia() {
 }
 
 // 1. SoundCloud Widget API hook
-function bindSoundCloudEvents() {
-    if (!window.SC || !songPlayer || songPlayer.dataset.scBound === "true") return;
-    if (!songPlayer.getAttribute("src") || songPlayer.getAttribute("src") === "about:blank") return;
+let scWidget = null;
 
-    const widget = window.SC.Widget(songPlayer);
-    widget.bind(window.SC.Widget.Events.PLAY, pauseBgmForMedia);
-    widget.bind(window.SC.Widget.Events.PAUSE, resumeBgmAfterMedia);
-    widget.bind(window.SC.Widget.Events.FINISH, resumeBgmAfterMedia);
-    songPlayer.dataset.scBound = "true";
+function bindSoundCloudEvents(attempt = 0) {
+    if (!songPlayer) return;
+    const src = songPlayer.getAttribute("src");
+    if (!src || src === "about:blank") return;
+
+    if (!window.SC || !window.SC.Widget || !window.SC.Widget.Events) {
+        if (attempt < 10) {
+            setTimeout(() => bindSoundCloudEvents(attempt + 1), 200);
+        }
+        return;
+    }
+
+    const events = window.SC.Widget.Events;
+    scWidget = window.SC.Widget(songPlayer);
+
+    scWidget.unbind(events.PLAY);
+    scWidget.unbind(events.PAUSE);
+    scWidget.unbind(events.FINISH);
+
+    scWidget.bind(events.PLAY, pauseBgmForMedia);
+    scWidget.bind(events.PAUSE, resumeBgmAfterMedia);
+    scWidget.bind(events.FINISH, resumeBgmAfterMedia);
 }
 
 if (songPlayer) {
-    songPlayer.addEventListener("load", bindSoundCloudEvents);
+    songPlayer.addEventListener("load", () => {
+        setTimeout(() => bindSoundCloudEvents(0), 250);
+    });
 }
 
 // 2. YouTube IFrame API hook (handles both #video-player and #amv-player)
