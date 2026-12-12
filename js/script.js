@@ -477,20 +477,33 @@ new IntersectionObserver(([entry]) => {
 // ==========================================================
 let codingReady = false;
 
+// Videos and sprite sheets are only loaded once their card appears,
+// and are released again when you leave the Coding tab.
+// (The function names still say "sprite" so the calls elsewhere keep working.)
 function loadSprite(card) {
+    if (!card.offsetParent) return; // the card is inside a hidden tab, so don't load anything yet
+
+    const video = card.querySelector("video[data-src]");
+    if (video && !video.getAttribute("src")) {
+        video.setAttribute("src", video.dataset.src);
+        video.play().catch(() => {}); // muted autoplay is allowed
+    }
+
     const sprite = card.querySelector("[data-sprite]");
     if (sprite && !sprite.style.backgroundImage) {
         sprite.style.backgroundImage = `url(${sprite.dataset.sprite})`;
     }
 }
 
-function loadRevealedSprites() {
-    document.querySelectorAll(".showreel-item.is-revealed").forEach(loadSprite);
-}
-
 function unloadSprites() {
     document.querySelectorAll(".sprite-player").forEach((sprite) => {
         sprite.style.backgroundImage = "";
+    });
+
+    document.querySelectorAll("video[data-src]").forEach((video) => {
+        video.pause();
+        video.removeAttribute("src");
+        video.load(); // lets the browser free the video's memory
     });
 }
 
@@ -500,13 +513,20 @@ function setupCodingTab() {
 
     const cards = gsap.utils.toArray(".showreel-item");
 
-    // Pause each sprite animation while off screen
-    const spriteWatcher = new IntersectionObserver((entries) => {
+    // Pause each video / sprite while it is off screen
+    const mediaWatcher = new IntersectionObserver((entries) => {
         entries.forEach((entry) => {
-            entry.target.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+            const el = entry.target;
+            if (el.tagName === "VIDEO") {
+                if (!el.getAttribute("src")) return; // not loaded yet
+                if (entry.isIntersecting) el.play().catch(() => {});
+                else el.pause();
+            } else {
+                el.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
+            }
         });
     });
-    document.querySelectorAll(".sprite-player").forEach((sprite) => spriteWatcher.observe(sprite));
+    document.querySelectorAll(".sprite-player, .video-graphic").forEach((el) => mediaWatcher.observe(el));
 
     // Reveal project cards as they enter view
     cards.forEach((card) => {
@@ -646,7 +666,6 @@ tabButtons.forEach((button) => {
 
         if (button.dataset.tab === "coding") {
             setupCodingTab();
-            loadRevealedSprites();
         } else {
             unloadSprites();
         }

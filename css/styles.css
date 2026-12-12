@@ -659,10 +659,12 @@
 .video-graphic {
     display: block;
     width: 100%;
-    height: 100%;   
-    object-fit: cover;  
-    border: 0 !important;
-    outline: 0 !important;
+    aspect-ratio: var(--ratio, 16 / 9);                          /* the shape of the player window */
+    object-fit: var(--fit, cover);                               /* cover = fill the window, contain = show everything */
+    object-position: var(--pos, 50% 50%);                        /* which part of the video stays visible when it's cropped */
+    transform: translate(var(--x, 0%), var(--y, 0%)) scale(var(--zoom, 1)); /* extra nudge and zoom */
+    border: 0;
+    outline: 0;
 }
 
 /* ---------- Sprite player ----------
