@@ -16,6 +16,14 @@ const tracks = [
     { id: "2397261024", title: "Rosé" },
 ];
 
+// YouTube ids of the videos in my AMV showreel (from my music channel).
+// The id is the part after "v=" in a video link: youtube.com/watch?v=THIS_PART
+const amvVideos = [
+    "YOUR_AMV_ID_1",
+    "YOUR_AMV_ID_2",
+    "YOUR_AMV_ID_3"
+];
+
 // ==========================================================
 // DYNAMIC NAME
 // ==========================================================
@@ -384,13 +392,15 @@ function setupCarousel(panelId, getItems, showItem) {
 // section is close. Otherwise it points at "about:blank" (an empty page).
 const videoPlayer = document.getElementById("video-player");
 const songPlayer = document.getElementById("song-player");
+const amvPlayer = document.getElementById("amv-player");
+amvPlayer.dataset.nearScreen = "false"; // the AMV player loads only when you scroll close to it
 const trackTitle = document.getElementById("track-title");
 let underwaterNear = false;
 
 function syncPlayers() {
-    [videoPlayer, songPlayer].forEach((iframe) => {
+    [videoPlayer, songPlayer, amvPlayer].forEach((iframe) => {
         const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
-        const shouldLoad = underwaterNear && tabIsOpen && iframe.dataset.src;
+        const shouldLoad = underwaterNear && tabIsOpen && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
         const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
         if (iframe.getAttribute("src") !== wanted) iframe.setAttribute("src", wanted);
     });
@@ -437,7 +447,7 @@ function soundcloudSrc(trackId) {
 }
 
 setupCarousel(
-    "music",
+    "song-showreel",
     () => tracks,
     (track) => {
         songPlayer.dataset.src = soundcloudSrc(track.id);
@@ -445,6 +455,22 @@ setupCarousel(
         syncPlayers();
     }
 );
+
+// ---------- AMV showreel (YouTube, in the Music tab) ----------
+setupCarousel(
+    "amv-showreel",
+    () => amvVideos,
+    (videoId) => {
+        amvPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}`;
+        syncPlayers();
+    }
+);
+
+// Load the AMV player only while its section is within half a screen of the view
+new IntersectionObserver(([entry]) => {
+    amvPlayer.dataset.nearScreen = entry.isIntersecting ? "true" : "false";
+    syncPlayers();
+}, { rootMargin: "50% 0px" }).observe(document.getElementById("amv-showreel"));
 
 // ==========================================================
 // CODING TAB: project cards reveal as you scroll
@@ -549,6 +575,7 @@ const revealSelector = [
     ".skills-dashboard",
     ".embed-shadow-container",
     ".track-title",
+    ".media-heading",
     ".showreel-item"
 ].join(", ");
 

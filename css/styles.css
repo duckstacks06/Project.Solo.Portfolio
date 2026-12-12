@@ -664,16 +664,6 @@
     border: 0 !important;
     outline: 0 !important;
 }
-.video-graphic, .NAC {
-    width: 110%;
-    height: 110%;   
-}
-.NAC {
-    position: absolute;
-    top: 0;   /* Aligns it perfectly to the top edge */
-    left: -100;  /* Aligns it perfectly to the left edge */
-    z-index: 10; /* Ensures it sits on top of the video */
-}
 
 /* ---------- Sprite player ----------
    One PNG holding every frame side by side. The animation slides the
@@ -827,4 +817,33 @@
         gap: 1em;
         border-radius: 1.5em;
     }
+}
+
+/* Section label inside a tab (e.g. "AMV Showreel") */
+.media-heading {
+    margin: 0 0 1.2em;
+    font-size: 1.4em;
+    color: #ffffff;
+}
+
+/* Gap between two stacked media blocks (works whichever one is first) */
+#song-showreel + #amv-showreel,
+#amv-showreel + #song-showreel {
+    margin-top: 4em;
+}
+
+/* Make every embed fill its player box, whatever size the embed code asked for */
+.media-embed { position: relative; }
+
+.media-embed iframe {
+    display: block;
+    width: 100% !important;
+    max-width: 100%;
+    border: 0;
+}
+
+.video-wrapper iframe {
+    position: absolute;
+    inset: 0;
+    height: 100% !important;
 }
