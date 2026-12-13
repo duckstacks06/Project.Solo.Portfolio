@@ -25,6 +25,15 @@ const names = ["duckstacks", "larpy fd", "occasionally online"];
 // ==========================================================
 // 2. SMALL HELPERS
 // ==========================================================
+window.addEventListener("unhandledrejection", (event) => {
+    const reason = event.reason;
+    const msg = reason?.message || String(reason || "");
+    const stack = reason?.stack || "";
+    if (reason?.name === "AbortError" && (stack.includes("sndcdn.com") || msg.includes("signal is aborted"))) {
+        event.preventDefault();
+    }
+});
+
 const $  = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
 
@@ -287,6 +296,7 @@ Object.entries(players).forEach(([key, player]) => {
 
 let underwaterNear = false;
 let songFrameCount = 0;
+let ytApiRequested = false;
 
 function syncPlayers() {
     Object.values(players).forEach((player) => {
@@ -295,22 +305,30 @@ function syncPlayers() {
         const shouldLoad = underwaterNear && tabIsOpen && appeared && player.near && player.url;
         const wanted = shouldLoad ? player.url : "about:blank";
 
+        if (player.key !== "song" && shouldLoad) {
+            ensureYouTubeApi();
+        }
         if (player.current === wanted) return;
+        const wasLoaded = Boolean(player.current && player.current !== "about:blank");
         player.current = wanted;
-        mediaStopped(player.key); // whatever was playing here is going away
+        if (wasLoaded) {
+            mediaStopped(player.key);
+        }
         setFrameSrc(player, wanted);
     });
 }
 
 function setFrameSrc(player, src) {
     if (player.key === "song") {
-        // SoundCloud's widget API only starts cleanly on a brand-new iframe.
-        // Re-using the old one after a track change is what stopped the music
-        // from pausing, so the song player is rebuilt every time its page changes.
         const fresh = player.frame.cloneNode(false);
         fresh.id = `song-player-${++songFrameCount}`;
+        fresh.addEventListener("load", () => {
+            const currentAttr = fresh.getAttribute("src") || "";
+            if (currentAttr && currentAttr !== "about:blank" && fresh.isConnected) {
+                setTimeout(() => bindSoundCloud(fresh), 250);
+            }
+        });
         fresh.setAttribute("src", src);
-        fresh.addEventListener("load", () => setTimeout(() => bindSoundCloud(fresh), 250));
         player.frame.replaceWith(fresh);
         player.frame = fresh;
     } else {
@@ -333,13 +351,25 @@ function bindSoundCloud(frame) {
 }
 
 // ---------- YouTube: same idea for the video and AMV players ----------
+function ensureYouTubeApi() {
+    if (ytApiRequested) return;
+    ytApiRequested = true;
+    window.onYouTubeIframeAPIReady = () => {
+        [players.video, players.amv].forEach(bindYouTube);
+    };
+    loadScriptOnce("https://www.youtube.com/iframe_api").catch(() => {});
+}
+
 function bindYouTube(player) {
     if (!window.YT?.Player || player.yt) return;
-    if (player.current === "" || player.current === "about:blank") return;
+    const currentAttr = player.frame.getAttribute("src") || "";
+    if (!currentAttr || currentAttr === "about:blank" || !player.frame.isConnected) return;
+    if (player.current !== currentAttr) return;
 
     player.yt = new YT.Player(player.frame, {
         events: {
             onStateChange: ({ data }) => {
+                if (!player.frame.isConnected || player.frame.getAttribute("src") === "about:blank") return;
                 if (data === YT.PlayerState.PLAYING) mediaStarted(player.key);
                 else if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) mediaStopped(player.key);
             }
