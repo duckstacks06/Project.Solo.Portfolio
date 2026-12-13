@@ -1,5 +1,5 @@
 // ==========================================================
-// Media IDs
+// 1. CONTENT
 // ==========================================================
 const videoPlaylists = {
     gaming:  ["bYDxZb0wbc0", "U0eDTm9f5xM", "q6FpoFk7X1M", "xfTHRW5aM3k"],
@@ -13,68 +13,63 @@ const tracks = [
     { id: "2446666644", title: "the lady's death" },
     { id: "2397262869", title: "GHOST ICON!" },
     { id: "2397260553", title: "insert your heart here" },
-    { id: "2397261024", title: "Rosé" },
+    { id: "2397261024", title: "Rosé" }
 ];
 
-// YouTube ids of the videos in my AMV showreel (from my music channel).
-const amvVideos = [
-    "Bd4PeHCs2vA",
-    "A-GrzJYYhMw",
-    "XEfB543hHKo"
-];
+// YouTube ids of the videos in my AMV showreel (from my music channel)
+const amvVideos = ["Bd4PeHCs2vA", "A-GrzJYYhMw", "XEfB543hHKo"];
 
-// ==========================================================
-// DYNAMIC NAME
-// ==========================================================
+// Handles that flip in the title
 const names = ["duckstacks", "larpy fd", "occasionally online"];
-let currentIndex = 0;
 
-function flipName() {
-    gsap.to(".dynamic-name", {
-        onComplete: () => {
-            // Cycle to the next handle in the array index
-            currentIndex = (currentIndex + 1) % names.length;
-            const nextName = names[currentIndex];
-            
-            const nameSpan = document.querySelector(".dynamic-name");
-            if (nameSpan) {
-                nameSpan.textContent = nextName;
-            }
-            
-            // Move the text back down and fade it back up into view
-            gsap.fromTo(".dynamic-name", 
-                { opacity: 0, y: 10 },
-                { opacity: 1, y: 0, duration: 0.4 }
-            );
-        }
+// ==========================================================
+// 2. SMALL HELPERS
+// ==========================================================
+const $  = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => Array.from(root.querySelectorAll(selector));
+
+// Loads an outside script (like the YouTube or SoundCloud API) only once, and only when asked
+const scriptCache = {};
+function loadScriptOnce(url) {
+    scriptCache[url] ??= new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = url;
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = reject;
+        document.head.appendChild(script);
     });
+    return scriptCache[url];
 }
 
-// Automatically triggers the name-flip cycle every 3 seconds
-setInterval(flipName, 3000);
+function scrollToUnderwater() {
+    $(".underwater").scrollIntoView({ behavior: "smooth" });
+}
+
+gsap.registerPlugin(ScrollTrigger);
 
 // ==========================================================
-// AMBIENT ANIMATION (surface scene)
-// Every looping tween is saved in surfaceTweens, so they can all be
+// 3. SURFACE SCENE
+// Every looping tween is saved with loop(), so they can all be
 // paused while the underwater section covers the surface.
 // ==========================================================
 const surfaceTweens = [];
 const loop = (tween) => { surfaceTweens.push(tween); return tween; };
-const duckTimeline = gsap.timeline({ repeat: -1, yoyo: true });
+let surfaceActive = true;
+
+function setSurfaceActive(active) {
+    surfaceActive = active;
+    surfaceTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
+}
 
 // Sun rays spin
 loop(gsap.to(".rays", { rotation: 360, duration: 25, ease: "none", repeat: -1 }));
 
-// The scroll arrow on the surface bounces (the coding tab's arrow is handled in setupCodingTab)
-loop(gsap.to(".scroll-arrow:not(.tab-intro-arrow)", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
+// The scroll arrow on the surface bounces
+loop(gsap.to(".surface .scroll-arrow", { y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1 }));
 
-// DUCKKKK
-duckTimeline.to(".duck-graphic", {
-    y: 15,        
-    rotation: 15,    
-    duration: 1.5,
-    ease: "sine.inOut"   
-});
+// The duck bobs
+loop(gsap.to(".duck-graphic", { y: 15, rotation: 15, duration: 1.5, ease: "sine.inOut", yoyo: true, repeat: -1 }));
 
 // Clouds drift across the screen: [cloud, seconds per crossing, start offset]
 [
@@ -84,17 +79,11 @@ duckTimeline.to(".duck-graphic", {
     [".cloud-four",  30, -12],
     [".cloud-five",  40, -30]
 ].forEach(([cloud, duration, delay]) => {
-    const wrapper = document.querySelector(`${cloud} .cloud-drift-wrapper`);
+    const wrapper = $(`${cloud} .cloud-drift-wrapper`);
     if (!wrapper) return;
     loop(gsap.fromTo(wrapper,
         { x: -400 },
-        {
-            x: () => window.innerWidth + 400,
-            duration,
-            ease: "none",
-            repeat: -1,
-            delay
-        }
+        { x: () => window.innerWidth + 400, duration, ease: "none", repeat: -1, delay }
     ));
 });
 
@@ -107,34 +96,33 @@ duckTimeline.to(".duck-graphic", {
     loop(gsap.to(`${wave} .wave-drift-wrapper`, { x: "-80px", duration, ease: "power1.out", yoyo: true, repeat: -1 }));
 });
 
-// ==========================================================
-// SCROLL: pin the surface so the next section slides over them
-// ==========================================================
-gsap.registerPlugin(ScrollTrigger);
+// Everything on the surface pops in once when the page opens
+gsap.fromTo($$(".surface [data-reveal]"),
+    { y: 50, opacity: 0 },
+    {
+        y: 0, opacity: 1,
+        duration: 1.5,
+        ease: "circ.out",
+        scrollTrigger: {
+            trigger: ".surface",
+            start: "top 80%",
+            end: "bottom 20%",
+            toggleActions: "restart pause resume pause"
+        }
+    }
+);
 
-[".surface"].forEach((section) => {
-    ScrollTrigger.create({
-        trigger: section,
-        start: "top top",
-        end: "bottom top",
-        pin: true,
-        pinSpacing: false,
-        anticipatePin: 1
-    });
+// The surface stays put while the underwater section slides over it...
+ScrollTrigger.create({
+    trigger: ".surface",
+    start: "top top",
+    end: "bottom top",
+    pin: true,
+    pinSpacing: false,
+    anticipatePin: 1
 });
 
-// ==========================================================
-// PAUSE THE SURFACE WHEN IT IS COVERED
-// Once the underwater section fills the screen, nobody can see the
-// clouds, waves and sun, so there is no reason to keep animating them.
-// ==========================================================
-let surfaceActive = true;
-
-function setSurfaceActive(active) {
-    surfaceActive = active;
-    surfaceTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
-}
-
+// ...and once it is fully covered, nobody can see it, so it stops animating
 ScrollTrigger.create({
     trigger: ".underwater",
     start: "top top",
@@ -142,79 +130,71 @@ ScrollTrigger.create({
     onLeaveBack: () => setSurfaceActive(true)
 });
 
-// ==========================================================
-// INTRO + REVEAL ANIMATIONS
-// ==========================================================
-// Anything with data-reveal pops in when its section scrolls into view
-document.querySelectorAll("[data-reveal]").forEach((element) => {
-    gsap.fromTo(element,
-        { y: 50, opacity: 0 },
-        {
-            y: 0, opacity: 1,
-            duration: 1.5,
-            ease: "circ.out",
-            scrollTrigger: {
-                trigger: element.closest("section"),
-                start: "top 80%",
-                end: "bottom 20%",
-                toggleActions: "restart pause resume pause"
-            }
-        }
-    );
-});
+// The handle in the title flips every 3 seconds
+const nameEl = $(".dynamic-name");
+let nameIndex = 0;
 
-// ==========================================================
-// MOUSE PARALLAX: every element with data-speed follows the cursor
-// (bigger number = moves less)
-// ==========================================================
-const parallaxLayers = document.querySelectorAll("[data-speed]");
+setInterval(() => {
+    if (!nameEl || !surfaceActive) return;
+    nameIndex = (nameIndex + 1) % names.length;
+    nameEl.textContent = names[nameIndex];
+    gsap.fromTo(nameEl, { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4 });
+}, 3000);
 
-document.addEventListener("mousemove", (event) => {
-    if (!surfaceActive) return; // the surface is covered, so there is nothing to move
+// Mouse parallax: every element with data-speed follows the cursor (bigger number = moves less).
+// Mouse events can arrive hundreds of times a second, so the work is done at most once per frame.
+const parallaxLayers = $$("[data-speed]").map((el) => ({ el, speed: parseFloat(el.dataset.speed) }));
+let mouseX = 0;
+let mouseY = 0;
+let parallaxQueued = false;
 
-    const mouseX = innerWidth / 2 - event.clientX;
-    const mouseY = innerHeight / 2 - event.clientY;
+function applyParallax() {
+    parallaxQueued = false;
+    if (!surfaceActive) return;
 
-    parallaxLayers.forEach((layer) => {
-        const speed = parseFloat(layer.dataset.speed);
-        gsap.to(layer, {
-            x: mouseX / speed,
-            y: mouseY / speed,
+    const offsetX = innerWidth / 2 - mouseX;
+    const offsetY = innerHeight / 2 - mouseY;
+
+    parallaxLayers.forEach(({ el, speed }) => {
+        gsap.to(el, {
+            x: offsetX / speed,
+            y: offsetY / speed,
             duration: 0.3,
             ease: "power1.out",
             overwrite: "auto"
         });
     });
+}
+
+document.addEventListener("mousemove", (event) => {
+    mouseX = event.clientX;
+    mouseY = event.clientY;
+    if (!parallaxQueued && surfaceActive) {
+        parallaxQueued = true;
+        requestAnimationFrame(applyParallax);
+    }
+}, { passive: true });
+
+// The arrow on the surface scrolls down to the underwater section
+$(".surface .scroll-arrow")?.addEventListener("click", () => {
+    scrollToUnderwater();
+    playSfx("click");
 });
 
 // ==========================================================
-// SCROLL BUTTON: once clicked scroll into underwater
+// 4. BACKGROUND MUSIC + SOUND EFFECTS
+// The background music pauses while a song or video is playing, and comes
+// back when nothing is playing any more (unless the visitor turned it off).
 // ==========================================================
-const scrollArrow = document.querySelector(".scroll-arrow");
-
-if (scrollArrow) {
-    scrollArrow.addEventListener("click", () => {
-        // Smoothly scrolls your window viewport directly down to the underwater container boundary
-        scrollToUnderwater();
-        playSfx("click");
-    });
-}
-
-// ==========================================================
-// BACKGROUND MUSIC & SOUND EFFECTS
-// ==========================================================
-// Really happy how my beat turned out
 const bgm = new Audio("assets/Lo-Fees.mp3");
 bgm.loop = true;
-bgm.volume = 0.20;
+bgm.volume = 0.2;
 
 const sfx = {
     click: new Audio("assets/pickUpItem.wav"),
     tab:   new Audio("assets/click.wav")
 };
-Object.values(sfx).forEach((sound) => {
-    sound.volume = 0.35;
-});
+Object.values(sfx).forEach((sound) => { sound.volume = 0.35; });
 
 function playSfx(name) {
     const sound = sfx[name];
@@ -223,240 +203,199 @@ function playSfx(name) {
     sound.play().catch(() => {});
 }
 
-const musicToggleBtn = document.getElementById("music-toggle");
-let musicStartedByUser = false;
-let userMuted = false;
+const musicToggleBtn = $("#music-toggle");
+let userMuted = false;     // the visitor pressed "Music: Off" themselves
+let pausedByMedia = false; // we paused the music because something else started playing
+const playingMedia = new Set(); // which players are playing right now: "video", "amv", "song"
 
 function updateMusicButton() {
-    if (!musicToggleBtn) return;
-    const isPlaying = !bgm.paused;
-    musicToggleBtn.textContent = isPlaying ? "Music: On" : "Music: Off";
+    if (musicToggleBtn) musicToggleBtn.textContent = bgm.paused ? "Music: Off" : "Music: On";
 }
 
-function tryStartBgm() {
-    if (userMuted) return Promise.resolve(false);
-    return bgm.play().then(() => {
-        musicStartedByUser = true;
-        updateMusicButton();
-        return true;
-    }).catch(() => {
-        updateMusicButton();
-        return false;
-    });
+function startBgm() {
+    if (userMuted || playingMedia.size > 0) return Promise.resolve(false);
+    return bgm.play()
+        .then(() => { updateMusicButton(); return true; })
+        .catch(() => { updateMusicButton(); return false; });
 }
 
-// Attempt autoplay on load
-tryStartBgm();
-
-// If autoplay was blocked, start on the first interaction anywhere on the page
-function unlockAudioOnFirstGesture() {
-    if (!musicStartedByUser && !userMuted) {
-        tryStartBgm();
-    }
-}
-document.addEventListener("pointerdown", unlockAudioOnFirstGesture, { once: true });
-document.addEventListener("keydown", unlockAudioOnFirstGesture, { once: true });
-
-// Toggle play / pause on button click
-if (musicToggleBtn) {
-    musicToggleBtn.addEventListener("click", (event) => {
-        event.stopPropagation();
-        playSfx("click");
-        if (bgm.paused) {
-            userMuted = false;
-            tryStartBgm();
-        } else {
-            userMuted = true;
-            bgm.pause();
-            updateMusicButton();
-        }
-    });
-}
-
-// ==========================================================
-// PLAYER ELEMENTS & AUTO-PAUSE BGM WHEN MEDIA PLAYS
-// ==========================================================
-const videoPlayer = document.getElementById("video-player");
-const songPlayer = document.getElementById("song-player");
-const amvPlayer = document.getElementById("amv-player");
-if (amvPlayer) {
-    amvPlayer.dataset.nearScreen = "false"; // the AMV player loads only when you scroll close to it
-}
-const trackTitle = document.getElementById("track-title");
-let underwaterNear = false;
-let bgmAutoPaused = false;
-
-function pauseBgmForMedia() {
+// A player started playing: pause the music
+function mediaStarted(key) {
+    playingMedia.add(key);
     if (!bgm.paused) {
-        bgmAutoPaused = true;
+        pausedByMedia = true;
         bgm.pause();
         updateMusicButton();
     }
 }
 
-function resumeBgmAfterMedia() {
-    if (bgmAutoPaused && !userMuted) {
-        bgmAutoPaused = false;
-        tryStartBgm();
+// A player stopped (paused, finished, or was unloaded): bring the music back if nothing else is playing
+function mediaStopped(key) {
+    if (!playingMedia.delete(key)) return; // it wasn't playing
+    if (playingMedia.size === 0 && pausedByMedia && !userMuted) {
+        pausedByMedia = false;
+        startBgm();
     }
 }
 
-// 1. SoundCloud Widget API hook
-let scWidget = null;
+// Browsers block autoplay, so if it didn't start, start it on the first click or key press
+function unlockAudio(event) {
+    if (event.target.closest?.("#music-toggle")) return; // that button does its own thing
+    document.removeEventListener("pointerdown", unlockAudio);
+    document.removeEventListener("keydown", unlockAudio);
+    if (bgm.paused) startBgm();
+}
 
-function bindSoundCloudEvents(attempt = 0) {
-    if (!songPlayer) return;
-    const src = songPlayer.getAttribute("src");
-    if (!src || src === "about:blank") return;
+startBgm();
+document.addEventListener("pointerdown", unlockAudio);
+document.addEventListener("keydown", unlockAudio);
 
-    if (!window.SC || !window.SC.Widget || !window.SC.Widget.Events) {
-        if (attempt < 10) {
-            setTimeout(() => bindSoundCloudEvents(attempt + 1), 200);
-        }
-        return;
+musicToggleBtn?.addEventListener("click", (event) => {
+    event.stopPropagation();
+    playSfx("click");
+    pausedByMedia = false; // the visitor is in charge now
+
+    if (bgm.paused) {
+        userMuted = false;
+        bgm.play().then(updateMusicButton).catch(updateMusicButton);
+    } else {
+        userMuted = true;
+        bgm.pause();
+        updateMusicButton();
     }
-
-    const events = window.SC.Widget.Events;
-    scWidget = window.SC.Widget(songPlayer);
-
-    scWidget.unbind(events.PLAY);
-    scWidget.unbind(events.PAUSE);
-    scWidget.unbind(events.FINISH);
-
-    scWidget.bind(events.PLAY, pauseBgmForMedia);
-    scWidget.bind(events.PAUSE, resumeBgmAfterMedia);
-    scWidget.bind(events.FINISH, resumeBgmAfterMedia);
-}
-
-if (songPlayer) {
-    songPlayer.addEventListener("load", () => {
-        setTimeout(() => bindSoundCloudEvents(0), 250);
-    });
-}
-
-// 2. YouTube IFrame API hook (handles both #video-player and #amv-player)
-const ytPlayers = {};
-
-function initYouTubePlayers() {
-    if (!window.YT || !window.YT.Player) return;
-
-    ["video-player", "amv-player"].forEach((id) => {
-        const iframe = document.getElementById(id);
-        if (!iframe || ytPlayers[id]) return;
-        const src = iframe.getAttribute("src");
-        if (!src || src === "about:blank") return;
-
-        ytPlayers[id] = new window.YT.Player(id, {
-            events: {
-                onStateChange: (event) => {
-                    if (event.data === window.YT.PlayerState.PLAYING) {
-                        pauseBgmForMedia();
-                    } else if (
-                        event.data === window.YT.PlayerState.PAUSED ||
-                        event.data === window.YT.PlayerState.ENDED
-                    ) {
-                        resumeBgmAfterMedia();
-                    }
-                }
-            }
-        });
-    });
-}
-
-window.onYouTubeIframeAPIReady = initYouTubePlayers;
-
-[videoPlayer, amvPlayer].forEach((iframe) => {
-    if (!iframe) return;
-    iframe.addEventListener("load", initYouTubePlayers);
 });
 
 // ==========================================================
-// UNDERWATER BUBBLES: soft rising particles with gentle sway
+// 5. PLAYERS (YouTube, AMV, SoundCloud)
+// An embedded player is heavy, so an iframe only gets its real address while
+// its tab is open, its box has appeared, and the section is close.
+// Otherwise it points at "about:blank" (an empty page).
 // ==========================================================
-const bubbleLayer = document.querySelector(".bubble-layer");
-const bubbleTweens = [];
-let underwaterVisible = false;
+const players = {
+    video: { frame: $("#video-player"), url: "", near: true },
+    amv:   { frame: $("#amv-player"),   url: "", near: false }, // near: set by the observer below
+    song:  { frame: $("#song-player"),  url: "", near: true }
+};
 
-function spawnBubbles(count = 22) {
-    if (!bubbleLayer || typeof gsap === "undefined") return;
+Object.entries(players).forEach(([key, player]) => {
+    player.key = key;
+    player.panel = player.frame.closest(".tab-panel");
+    player.box = player.frame.closest(".embed-shadow-container");
+    player.current = ""; // what the iframe points at right now
+    player.yt = null;    // YouTube's player object, once it exists
+});
 
-    for (let i = 0; i < count; i++) {
-        const bubble = document.createElement("span");
-        bubble.className = "bubble";
+let underwaterNear = false;
+let songFrameCount = 0;
 
-        const size = gsap.utils.random(6, 22);
-        const startXPercent = gsap.utils.random(2, 98);
-        const swayPx = gsap.utils.random(12, 34) * (Math.random() < 0.5 ? -1 : 1);
-        const duration = gsap.utils.random(5, 11);
-        const maxOpacity = gsap.utils.random(0.25, 0.65);
+function syncPlayers() {
+    Object.values(players).forEach((player) => {
+        const tabIsOpen = !player.panel.classList.contains("hidden");
+        const appeared = player.box.classList.contains("is-revealed");
+        const shouldLoad = underwaterNear && tabIsOpen && appeared && player.near && player.url;
+        const wanted = shouldLoad ? player.url : "about:blank";
 
-        bubble.style.width = `${size}px`;
-        bubble.style.height = `${size}px`;
-        bubble.style.left = `${startXPercent}%`;
+        if (player.current === wanted) return;
+        player.current = wanted;
+        mediaStopped(player.key); // whatever was playing here is going away
+        setFrameSrc(player, wanted);
+    });
+}
 
-        bubbleLayer.appendChild(bubble);
-
-        const riseTween = gsap.fromTo(
-            bubble,
-            { y: 40, x: 0, opacity: 0 },
-            {
-                y: () => -(bubbleLayer.clientHeight + 60),
-                x: swayPx,
-                keyframes: [
-                    { opacity: maxOpacity, duration: duration * 0.2, ease: "sine.out" },
-                    { opacity: maxOpacity, duration: duration * 0.6, ease: "none" },
-                    { opacity: 0, duration: duration * 0.2, ease: "sine.in" }
-                ],
-                duration,
-                ease: "sine.inOut",
-                repeat: -1,
-                delay: -gsap.utils.random(0, duration)
-            }
-        );
-
-        // Subtle horizontal wobble along the rise
-        const swayTween = gsap.to(bubble, {
-            x: `+=${swayPx}`,
-            duration: gsap.utils.random(1.8, 3.2),
-            ease: "sine.inOut",
-            yoyo: true,
-            repeat: -1
-        });
-
-        bubbleTweens.push(riseTween, swayTween);
+function setFrameSrc(player, src) {
+    if (player.key === "song") {
+        // SoundCloud's widget API only starts cleanly on a brand-new iframe.
+        // Re-using the old one after a track change is what stopped the music
+        // from pausing, so the song player is rebuilt every time its page changes.
+        const fresh = player.frame.cloneNode(false);
+        fresh.id = `song-player-${++songFrameCount}`;
+        fresh.setAttribute("src", src);
+        fresh.addEventListener("load", () => setTimeout(() => bindSoundCloud(fresh), 250));
+        player.frame.replaceWith(fresh);
+        player.frame = fresh;
+    } else {
+        player.yt = null;
+        player.frame.setAttribute("src", src);
     }
 }
 
-function setBubblesActive(active) {
-    underwaterVisible = active;
-    bubbleTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
+// ---------- SoundCloud: tell the music when a song plays or stops ----------
+function bindSoundCloud(frame) {
+    if (frame !== players.song.frame) return;                    // an old iframe, ignore it
+    if (frame.getAttribute("src") === "about:blank") return;
+    if (!window.SC?.Widget) return;                              // API not loaded yet (it binds again once it is)
+
+    const widget = SC.Widget(frame);
+    const { PLAY, PAUSE, FINISH } = SC.Widget.Events;
+    widget.bind(PLAY,   () => mediaStarted("song"));
+    widget.bind(PAUSE,  () => mediaStopped("song"));
+    widget.bind(FINISH, () => mediaStopped("song"));
 }
 
-spawnBubbles(22);
-setBubblesActive(false);
+// ---------- YouTube: same idea for the video and AMV players ----------
+function bindYouTube(player) {
+    if (!window.YT?.Player || player.yt) return;
+    if (player.current === "" || player.current === "about:blank") return;
+
+    player.yt = new YT.Player(player.frame, {
+        events: {
+            onStateChange: ({ data }) => {
+                if (data === YT.PlayerState.PLAYING) mediaStarted(player.key);
+                else if (data === YT.PlayerState.PAUSED || data === YT.PlayerState.ENDED) mediaStopped(player.key);
+            }
+        }
+    });
+}
+
+[players.video, players.amv].forEach((player) => {
+    player.frame.addEventListener("load", () => bindYouTube(player));
+});
+
+// The YouTube and SoundCloud scripts are only downloaded once the visitor gets near the players
+function markUnderwaterNear() {
+    if (underwaterNear) return;
+    underwaterNear = true;
+
+    window.onYouTubeIframeAPIReady = () => [players.video, players.amv].forEach(bindYouTube);
+    loadScriptOnce("https://www.youtube.com/iframe_api").catch(() => {});
+    loadScriptOnce("https://w.soundcloud.com/player/api.js")
+        .then(() => bindSoundCloud(players.song.frame))
+        .catch(() => {});
+
+    syncPlayers();
+}
 
 ScrollTrigger.create({
     trigger: ".underwater",
-    start: "top bottom",
-    end: "bottom top",
-    onEnter: () => setBubblesActive(true),
-    onEnterBack: () => setBubblesActive(true),
-    onLeave: () => setBubblesActive(false),
-    onLeaveBack: () => setBubblesActive(false)
+    start: "top 60%",
+    once: true,
+    onEnter: markUnderwaterNear
 });
 
+// The AMV player is lower down, so it waits until it is within half a screen of the view
+new IntersectionObserver(([entry]) => {
+    players.amv.near = entry.isIntersecting;
+    syncPlayers();
+}, { rootMargin: "50% 0px" }).observe($("#amv-showreel"));
+
+function setPlayerUrl(key, url) {
+    if (players[key].url === url) return;
+    players[key].url = url;
+    syncPlayers();
+}
+
 // ==========================================================
-// CAROUSEL: one reusable function for BOTH the video and song players
-// panelId  -> which tab panel it lives in
-// getItems -> returns the current list of things to cycle through
-// showItem -> what to do with the current item (set an iframe, etc.)
+// 6. CAROUSELS: one reusable function for every player
+// containerId -> the element holding that carousel's arrows and counter
+// getItems    -> returns the current list of things to cycle through
+// showItem    -> what to do with the current item
 // ==========================================================
-function setupCarousel(panelId, getItems, showItem) {
-    const panel = document.getElementById(panelId);
-    const prevBtn = panel.querySelector(".prev-btn");
-    const nextBtn = panel.querySelector(".next-btn");
-    const currentText = panel.querySelector(".index-current");
-    const totalText = panel.querySelector(".index-total");
+function setupCarousel(containerId, getItems, showItem) {
+    const box = document.getElementById(containerId);
+    const prevBtn = $(".prev-btn", box);
+    const nextBtn = $(".next-btn", box);
+    const currentText = $(".index-current", box);
+    const totalText = $(".index-total", box);
     let index = 0;
 
     function render() {
@@ -477,73 +416,28 @@ function setupCarousel(panelId, getItems, showItem) {
     nextBtn.addEventListener("click", () => move(1));
     render();
 
-    return {
-        reset() { index = 0; render(); }
-    };
+    return { reset() { index = 0; render(); } };
 }
-
-// ---------- Players: only loaded when they are needed ----------
-// An embedded YouTube or SoundCloud player is heavy (tens of MB of RAM each).
-// An iframe only gets its real address while its tab is open and the underwater
-// section is close. Otherwise it points at "about:blank" (an empty page).
-function syncPlayers() {
-    [videoPlayer, songPlayer, amvPlayer].forEach((iframe) => {
-        if (!iframe) return;
-        const container = iframe.closest(".embed-shadow-container");
-        const tabIsOpen = !iframe.closest(".tab-panel").classList.contains("hidden");
-        const appeared = container ? (container.classList.contains("is-visible") || container.classList.contains("is-revealed")) : true;
-        const shouldLoad = underwaterNear && tabIsOpen && appeared && iframe.dataset.nearScreen !== "false" && iframe.dataset.src;
-        const wanted = shouldLoad ? iframe.dataset.src : "about:blank";
-
-        if (iframe.getAttribute("src") !== wanted) {
-            if (iframe.id && ytPlayers[iframe.id]) {
-                delete ytPlayers[iframe.id];
-            }
-            if (iframe === songPlayer) {
-                iframe.dataset.scBound = "false";
-            }
-            iframe.setAttribute("src", wanted);
-        }
-    });
-}
-
-// Start loading the players a little before the underwater section arrives
-ScrollTrigger.create({
-    trigger: ".underwater",
-    start: "top 60%",
-    once: true,
-    onEnter: () => { underwaterNear = true; syncPlayers(); }
-});
 
 // ---------- YouTube ----------
 let currentCategory = "gaming";
-let activeVideoId = "";
 
 const videoCarousel = setupCarousel(
     "youtube",
     () => videoPlaylists[currentCategory],
-    (videoId) => {
-        if (videoId === activeVideoId && videoPlayer && videoPlayer.dataset.src) return;
-        activeVideoId = videoId;
-        if (videoPlayer) {
-            videoPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
-        }
-        requestAnimationFrame(() => syncPlayers());
-    }
+    (videoId) => setPlayerUrl("video", `https://www.youtube.com/embed/${videoId}?enablejsapi=1`)
 );
 
-document.querySelectorAll(".category-btn").forEach((button) => {
+$$(".category-btn").forEach((button) => {
     button.addEventListener("click", () => {
         if (button.classList.contains("active")) return;
 
-        document.querySelectorAll(".category-btn").forEach((b) => b.classList.remove("active"));
+        $$(".category-btn").forEach((b) => b.classList.remove("active"));
         button.classList.add("active");
         playSfx("tab");
 
         currentCategory = button.dataset.category;
-        requestAnimationFrame(() => {
-            videoCarousel.reset();
-        });
+        videoCarousel.reset(); // start the new playlist from video 1
     });
 });
 
@@ -560,13 +454,8 @@ setupCarousel(
     "song-showreel",
     () => tracks,
     (track) => {
-        if (songPlayer) {
-            songPlayer.dataset.src = soundcloudSrc(track.id);
-        }
-        if (trackTitle) {
-            trackTitle.textContent = track.title;
-        }
-        syncPlayers();
+        $("#track-title").textContent = track.title;
+        setPlayerUrl("song", soundcloudSrc(track.id));
     }
 );
 
@@ -574,296 +463,240 @@ setupCarousel(
 setupCarousel(
     "amv-showreel",
     () => amvVideos,
-    (videoId) => {
-        if (amvPlayer) {
-            amvPlayer.dataset.src = `https://www.youtube.com/embed/${videoId}?enablejsapi=1`;
-        }
-        syncPlayers();
-    }
+    (videoId) => setPlayerUrl("amv", `https://www.youtube.com/embed/${videoId}?enablejsapi=1`)
 );
 
-// Load the AMV player only while its section is within half a screen of the view
-const amvShowreelEl = document.getElementById("amv-showreel");
-if (amvShowreelEl && amvPlayer) {
-    new IntersectionObserver(([entry]) => {
-        amvPlayer.dataset.nearScreen = entry.isIntersecting ? "true" : "false";
-        syncPlayers();
-    }, { rootMargin: "50% 0px" }).observe(amvShowreelEl);
-}
-
 // ==========================================================
-// CODING TAB: project cards reveal as you scroll
+// 7. CODING TAB VIDEOS
+// A video only downloads once its card has appeared, plays only while it is
+// on screen, and is released when you leave the Coding tab.
 // ==========================================================
-let codingReady = false;
+function loadCardVideo(card) {
+    if (!card.offsetParent) return; // inside a hidden tab, don't load anything yet
 
-// Videos and sprite sheets are only loaded once their card appears,
-// and are released again when you leave the Coding tab.
-// (The function names still say "sprite" so the calls elsewhere keep working.)
-function loadSprite(card) {
-    if (!card.offsetParent) return; // the card is inside a hidden tab, so don't load anything yet
-
-    const video = card.querySelector("video[data-src]");
+    const video = $("video[data-src]", card);
     if (video && !video.getAttribute("src")) {
         video.setAttribute("src", video.dataset.src);
         video.play().catch(() => {}); // muted autoplay is allowed
     }
-
-    const sprite = card.querySelector("[data-sprite]");
-    if (sprite && !sprite.style.backgroundImage) {
-        sprite.style.backgroundImage = `url(${sprite.dataset.sprite})`;
-    }
 }
 
-function unloadSprites() {
-    document.querySelectorAll(".sprite-player").forEach((sprite) => {
-        sprite.style.backgroundImage = "";
-    });
-
-    document.querySelectorAll("video[data-src]").forEach((video) => {
+function unloadVideos() {
+    $$("video[data-src]").forEach((video) => {
         video.pause();
         video.removeAttribute("src");
         video.load(); // lets the browser free the video's memory
     });
 }
 
-function setupCodingTab() {
-    if (codingReady) return;
-    codingReady = true;
-
-    const cards = gsap.utils.toArray(".showreel-item");
-
-    // Pause each video / sprite while it is off screen
-    const mediaWatcher = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-            const el = entry.target;
-            if (el.tagName === "VIDEO") {
-                if (!el.getAttribute("src")) return; // not loaded yet
-                if (entry.isIntersecting) el.play().catch(() => {});
-                else el.pause();
-            } else {
-                el.style.animationPlayState = entry.isIntersecting ? "running" : "paused";
-            }
-        });
+const videoWatcher = new IntersectionObserver((entries) => {
+    entries.forEach(({ target: video, isIntersecting }) => {
+        if (!video.getAttribute("src")) return; // not loaded yet
+        if (isIntersecting) video.play().catch(() => {});
+        else video.pause();
     });
-    document.querySelectorAll(".sprite-player, .video-graphic").forEach((el) => mediaWatcher.observe(el));
+});
+$$(".video-graphic").forEach((video) => videoWatcher.observe(video));
 
-    // Reveal project cards as they enter view
-    cards.forEach((card) => {
-        ScrollTrigger.create({
-            trigger: card,
-            start: "top 82%",
-            onEnter: () => {
-                if (card.classList.contains("is-revealed")) return;
-                card.classList.add("is-revealed");
-                gsap.to(card, { opacity: 1, y: 0, duration: 0.8, ease: "power2.out", clearProps: "transform" });
-                loadSprite(card);
-            }
-        });
+// ==========================================================
+// 8. TAB CONTENT REVEALS
+// Items fade in the first time they scroll into view, and again whenever
+// their tab is opened. An IntersectionObserver does the watching: it ignores
+// anything in a hidden tab, so there is no scroll listener and no measuring.
+// ==========================================================
+// (the player controls are left out so they stay visible)
+const revealSelector = [".skills-dashboard", ".embed-shadow-container", ".track-title", ".showreel-item"].join(", ");
+
+const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealObserver.unobserve(entry.target);
+        revealTabItem(entry.target);
+    });
+}, { rootMargin: "0px 0px -25% 0px" }); // counts as "in view" once it is in the top 75% of the screen
+
+function watchForReveal(el) {
+    revealObserver.unobserve(el); // forget it first so it gets checked again from scratch
+    revealObserver.observe(el);
+}
+
+function revealTabItem(el) {
+    el.classList.add("is-revealed");
+    gsap.to(el, { opacity: 1, y: 0, duration: 0.65, ease: "power2.out", clearProps: "transform" });
+    loadCardVideo(el);
+    syncPlayers(); // a player loads once its box has appeared
+}
+
+function resetPanelReveals(panel) {
+    $$(revealSelector, panel).forEach((el) => {
+        el.classList.remove("is-revealed");
+        gsap.killTweensOf(el);
+        gsap.set(el, { opacity: 0, y: 28 });
+        watchForReveal(el);
     });
 }
 
-// ==========================================================
-// SHARED TAB INTROS, SCROLL REVEALS, & TAB SWITCHING
-// ==========================================================
-const tabArrowBounce = gsap.to(".tab-intro-arrow", {
-    y: 15,
-    duration: 1,
-    ease: "power1.inOut",
-    yoyo: true,
-    repeat: -1
+$$(`.tab-panel ${revealSelector}`).forEach((el) => {
+    gsap.set(el, { opacity: 0, y: 28 });
+    watchForReveal(el);
 });
 
-function scrollToElement(selector) {
-    const target = document.querySelector(selector);
-    if (!target) return;
-    const rect = target.getBoundingClientRect();
-    const y = rect.top + window.scrollY - 80;
-    window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-}
-
-document.querySelectorAll(".tab-intro-arrow").forEach((arrow) => {
-    arrow.addEventListener("click", () => {
-        if (arrow.dataset.target) {
-            scrollToElement(arrow.dataset.target);
-            playSfx("click");
-        }
-    });
-});
-
+// The intro text of a tab fades in one line at a time
 function animateTabIntroText(panel) {
-    if (!panel) return;
-    const textItems = panel.querySelectorAll(".tab-intro > :not(.tab-intro-arrow)");
-    if (!textItems.length) return;
+    const lines = $$(".tab-intro > :not(.tab-intro-arrow)", panel);
+    if (!lines.length) return;
 
-    gsap.fromTo(
-        textItems,
+    gsap.fromTo(lines,
         { opacity: 0, y: 18 },
-        {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: "power2.out",
-            clearProps: "transform"
-        }
+        { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: "power2.out", clearProps: "transform" }
     );
 }
 
-// Hide skills dashboard & tab contents on scroll (excluding .player-control-dashboard so controls stay visible)
-const revealSelector = [
-    ".skills-dashboard",
-    ".embed-shadow-container",
-    ".track-title",
-    ".media-heading",
-    ".showreel-item"
-].join(", ");
+// ==========================================================
+// 9. TABS
+// ==========================================================
+const tabButtons = $$(".tab-btn");
+const tabPanels = $$(".tab-panel");
 
-const revealElements = Array.from(document.querySelectorAll(`.tab-panel ${revealSelector}`));
-gsap.set(revealElements, { opacity: 0, y: 28 });
+const tabArrowBounce = gsap.to(".tab-intro-arrow", {
+    y: 15, duration: 1, ease: "power1.inOut", yoyo: true, repeat: -1
+});
 
-function revealTabItem(el) {
-    if (el.dataset.revealed === "true") return;
-    el.dataset.revealed = "true";
-    el.classList.add("is-revealed");
-
-    gsap.to(el, {
-        opacity: 1,
-        y: 0,
-        duration: 0.65,
-        ease: "power2.out",
-        clearProps: "transform",
-        onComplete: () => {
-            el.classList.add("is-visible"); // the fade-in has finished
-            syncPlayers();                  // players load only now
-        }
-    });
-
-    loadSprite(el);
-}
-
-revealElements.forEach((el) => {
-    ScrollTrigger.create({
-        trigger: el,
-        start: "top 75%",
-        onEnter: () => revealTabItem(el)
+$$(".tab-intro-arrow").forEach((arrow) => {
+    arrow.addEventListener("click", () => {
+        const target = $(arrow.dataset.target);
+        if (!target) return;
+        window.scrollTo({ top: Math.max(0, target.getBoundingClientRect().top + scrollY - 80), behavior: "smooth" });
+        playSfx("click");
     });
 });
 
-function resetPanelReveals(panel) {
-    if (!panel) return;
-    panel.querySelectorAll(revealSelector).forEach((el) => {
-        el.dataset.revealed = "false";
-        el.classList.remove("is-revealed");
-        el.classList.remove("is-visible");
-        gsap.set(el, { opacity: 0, y: 28 });
-    });
-}
-
-function syncPanelReveals(panel) {
-    if (!panel) return;
-    const vh = window.innerHeight || document.documentElement.clientHeight;
-    panel.querySelectorAll(revealSelector).forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        if (rect.top < vh * 0.75 && rect.bottom > 0) {
-            revealTabItem(el);
-        }
-    });
-}
-
-// ==========================================================
-// TABS: show one panel at a time
-// ==========================================================
-const tabButtons = document.querySelectorAll(".tab-btn");
-const tabPanels = document.querySelectorAll(".tab-panel");
-
 tabButtons.forEach((button) => {
     button.addEventListener("click", () => {
+        // Clicking the tab that is already open: just scroll to it
         if (button.classList.contains("active")) {
             scrollToUnderwater();
             return;
         }
 
+        const tab = button.dataset.tab;
         tabButtons.forEach((b) => b.classList.toggle("active", b === button));
-        tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== button.dataset.tab));
+        tabPanels.forEach((p) => p.classList.toggle("hidden", p.id !== tab));
 
-        underwaterNear = true;
+        markUnderwaterNear();
+        if (tab !== "coding") unloadVideos();
 
-        if (button.dataset.tab === "coding") {
-            setupCodingTab();
-        } else {
-            unloadSprites();
-        }
-
-        const activePanel = document.getElementById(button.dataset.tab);
-        resetPanelReveals(activePanel);
+        const panel = document.getElementById(tab);
+        resetPanelReveals(panel);
         syncPlayers(); // loads the open tab's players once they have appeared, empties the others
+
         playSfx("tab");
         scrollToUnderwater();
-
-        setTimeout(() => {
-            tabArrowBounce.restart();
-            ScrollTrigger.refresh();
-            animateTabIntroText(activePanel);
-            syncPanelReveals(activePanel);
-        }, 50);
+        tabArrowBounce.restart();
+        animateTabIntroText(panel);
+        requestAnimationFrame(() => ScrollTrigger.refresh()); // the page height just changed
     });
 });
 
-window.addEventListener("scroll", () => {
-    syncPanelReveals(document.querySelector(".tab-panel:not(.hidden)"));
-}, { passive: true });
-
-// Initial intro animation on page load
-animateTabIntroText(document.querySelector(".tab-panel:not(.hidden)"));
+animateTabIntroText($(".tab-panel:not(.hidden)"));
 
 // ==========================================================
-// CTA FOOTER: anti-scrape email reveal & copy
+// 10. UNDERWATER BUBBLES
+// Soft rising bubbles. They only animate while the underwater section is on screen.
 // ==========================================================
-const emailActionBtn = document.getElementById("email-action-btn");
-const emailOutput = document.getElementById("email-output");
+const bubbleLayer = $(".bubble-layer");
+const bubbleTweens = [];
 
+function spawnBubbles(count) {
+    if (!bubbleLayer) return;
+
+    for (let i = 0; i < count; i++) {
+        const bubble = document.createElement("span");
+        bubble.className = "bubble";
+
+        const size = gsap.utils.random(6, 22);
+        const swayPx = gsap.utils.random(12, 34) * (Math.random() < 0.5 ? -1 : 1);
+        const duration = gsap.utils.random(5, 11);
+        const maxOpacity = gsap.utils.random(0.25, 0.65);
+
+        bubble.style.width = `${size}px`;
+        bubble.style.height = `${size}px`;
+        bubble.style.left = `${gsap.utils.random(2, 98)}%`;
+        bubbleLayer.appendChild(bubble);
+
+        // Rises and fades in and out
+        bubbleTweens.push(gsap.fromTo(bubble,
+            { y: 40, opacity: 0 },
+            {
+                y: () => -(bubbleLayer.clientHeight + 60),
+                keyframes: [
+                    { opacity: maxOpacity, duration: duration * 0.2, ease: "sine.out" },
+                    { opacity: maxOpacity, duration: duration * 0.6, ease: "none" },
+                    { opacity: 0,          duration: duration * 0.2, ease: "sine.in" }
+                ],
+                duration,
+                ease: "sine.inOut",
+                repeat: -1,
+                delay: -gsap.utils.random(0, duration)
+            }
+        ));
+
+        // Gentle side-to-side sway
+        bubbleTweens.push(gsap.to(bubble, {
+            x: swayPx,
+            duration: gsap.utils.random(1.8, 3.2),
+            ease: "sine.inOut",
+            yoyo: true,
+            repeat: -1
+        }));
+    }
+}
+
+function setUnderwaterActive(active) {
+    bubbleTweens.forEach((tween) => (active ? tween.resume() : tween.pause()));
+    if (active) tabArrowBounce.resume();
+    else tabArrowBounce.pause();
+}
+
+spawnBubbles(22);
+setUnderwaterActive(false);
+
+ScrollTrigger.create({
+    trigger: ".underwater",
+    start: "top bottom",
+    end: "bottom top",
+    onEnter: () => setUnderwaterActive(true),
+    onEnterBack: () => setUnderwaterActive(true),
+    onLeave: () => setUnderwaterActive(false),
+    onLeaveBack: () => setUnderwaterActive(false)
+});
+
+// ==========================================================
+// 11. CONTACT FOOTER: the email is built in pieces so scrapers can't read it
+// ==========================================================
+const emailButton = $("#email-action-btn");
+const emailOutput = $("#email-output");
 let emailRevealed = false;
 
-function getProtectedEmail() {
-    const user = ["roa", "inquiries"].join(".");
-    const domain = ["gmail", "com"].join(".");
-    return `${user}@${domain}`;
-}
+const getEmail = () => `${["roa", "inquiries"].join(".")}@${["gmail", "com"].join(".")}`;
 
-if (emailActionBtn && emailOutput) {
-    emailActionBtn.addEventListener("click", async () => {
-        const address = getProtectedEmail();
+emailButton?.addEventListener("click", async () => {
+    const address = getEmail();
+    playSfx("click");
 
-        if (!emailRevealed) {
-            emailRevealed = true;
-            emailOutput.textContent = address;
-            emailActionBtn.textContent = "Copy Email";
-            if (typeof playSfx === "function") {
-                playSfx("click");
-            }
-            return;
-        }
+    if (!emailRevealed) {
+        emailRevealed = true;
+        emailOutput.textContent = address;
+        emailButton.textContent = "Copy Email";
+        return;
+    }
 
-        try {
-            await navigator.clipboard.writeText(address);
-            emailOutput.textContent = `${address} — copied!`;
-            emailActionBtn.textContent = "Copied!";
-        } catch {
-            emailOutput.textContent = address;
-            emailActionBtn.textContent = "Copy Email";
-        }
-
-        if (typeof playSfx === "function") {
-            playSfx("click");
-        }
-    });
-}
-
-// ==========================================================
-// MISC: scrollTo
-// ==========================================================
-function scrollToUnderwater() {
-    document.querySelector(".underwater").scrollIntoView({
-        behavior: "smooth"
-    });
-}
+    try {
+        await navigator.clipboard.writeText(address);
+        emailOutput.textContent = `${address} — copied!`;
+        emailButton.textContent = "Copied!";
+    } catch {
+        emailOutput.textContent = address;
+        emailButton.textContent = "Copy Email";
+    }
+});

@@ -1,5 +1,5 @@
 /* ==========================================================
-   BASE: reset + colors used across the whole site
+   BASE: reset + the colors used across the whole site
    ========================================================== */
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -14,7 +14,7 @@
 }
 
 /* ==========================================================
-   SURFACE
+   SURFACE: sky, title, sun, clouds, duck, waves
    ========================================================== */
 .surface {
     background-color: var(--sky);
@@ -45,10 +45,7 @@
     user-select: none;
 }
 
-/* ==========================================================
-   SUN
-   ========================================================== */
-
+/* ---------- Sun ---------- */
 .sun {
     position: absolute;
     top: 25%;
@@ -56,7 +53,7 @@
     translate: -50% -50%;
     width: 10em;
     height: 10em;
-    background-color: #FFE45E;
+    background-color: var(--sun);
     border-radius: 50%;
     z-index: -2;
     pointer-events: none;
@@ -89,11 +86,7 @@
 .ray:nth-child(7) { rotate: 270deg; }
 .ray:nth-child(8) { rotate: 315deg; }
 
-/* ==========================================================
-   CLOUD GENERATOR
-   ========================================================== */
-
-/* The master positioning container frame for a cloud cluster */
+/* ---------- Clouds: three overlapping circles each ---------- */
 .cloud-container {
     position: absolute;
     left: 0;
@@ -108,79 +101,33 @@
     height: 100%;
 }
 
-/* Individual overlapping circle segments */
 .cloud-puff {
     position: absolute;
     background-color: var(--white);
-    border-radius: 50%; /* Forces a perfect circle shape */
+    border-radius: 50%;
 }
 
-/* Center circle shape base */
-.puff-main {
-    width: 8em;
-    height: 8em;
-    bottom: 0;
-    left: 3em;
-}
+.puff-main  { width: 8em; height: 8em; bottom: 0; left: 3em; }
+.puff-left  { width: 5em; height: 5em; bottom: 0; left: 0; }
+.puff-right { width: 6em; height: 6em; bottom: 0; right: 0; }
 
-/* Left circle shape segment */
-.puff-left {
-    width: 5em;
-    height: 5em;
-    bottom: 0;
-    left: 0;
-}
+/* Where each cloud sits and how big it is */
+.cloud-one   { top: 5%;  scale: 0.7; }
+.cloud-two   { top: 10%; scale: 1; }
+.cloud-three { top: 25%; scale: 0.7; z-index: -3; }
+.cloud-four  { top: 30%; scale: 0.5; z-index: -3; } /* tiny, very far away */
+.cloud-five  { top: 20%; scale: 0.5; }
 
-/* Right circle shape segment */
-.puff-right {
-    width: 6em;
-    height: 6em;
-    bottom: 0;
-    right: 0;
-}
-
-/* ==========================================================
-   CLOUD PLACEMENT
-   ========================================================== */
-.cloud-one {
-    top: 5%;
-    scale: 0.7;
-}
-
-.cloud-two {
-    top: 10%;
-    scale: 1;
-}
-
-.cloud-three {
-    top: 25%;
-    scale: 0.7;
-    z-index: -3;
-}
-
-.cloud-four {
-    top: 30%;
-    scale: 0.5; /* Tiny, very far away */
-    z-index: -3;
-}
-
-.cloud-five {
-    top: 20%;
-    scale: 0.5;
-}
-
-/* ==========================================================
-   DUCKKKKK PLACEMENT
-   ========================================================== */
+/* ---------- Duck ---------- */
 .duck-wrapper {
     position: absolute;
-    bottom: 8em;         
-    left: 25%;           
-    width: 8em;          
+    bottom: 8em;
+    left: 25%;
+    width: 8em;
     height: auto;
-    z-index: 5;          
+    z-index: 5;
     user-select: none;
-    pointer-events: none; 
+    pointer-events: none;
 }
 
 .duck-graphic {
@@ -189,13 +136,10 @@
     height: auto;
 }
 
-
-/* ==========================================================
-   WAVES
-   Each .wave-layer sets its own `color`. The wave shape is drawn
-   in that color (currentColor) through a sine-wave mask, so a
-   layer only needs a color, a height and a z-index.
-   ========================================================== */
+/* ---------- Waves ----------
+   Each .wave-layer sets its own `color`. The wave shape is drawn in that
+   color (currentColor) through a sine-wave mask, so a layer only needs a
+   color, a height and a z-index. */
 
 /* Outer layer: the mouse parallax moves this one.
    It is wider and taller than the screen so moving it never shows gaps. */
@@ -238,9 +182,7 @@
     background-color: currentColor;
 }
 
-/* ==========================================================
-   DEPTH STACK: back layer is lightest, front layer matches the underwater color
-   ========================================================== */
+/* Depth: the back layer is lightest, the front layer matches the underwater color */
 .wave-backdrop   { height: calc(15em + 80px); z-index: 4; color: #8BC0D6; }
 .wave-middle     { height: calc(12em + 80px); z-index: 5; color: #84BAD0; }
 .wave-foreground { height: calc(8em + 80px);  z-index: 6; color: var(--water); }
@@ -251,39 +193,7 @@
     mask-position: 40px 0;
 }
 
-/* ==========================================================
-   BUBBLES
-   ========================================================== */
-
-.underwater {
-    background-color: var(--water);
-    position: relative;
-    min-height: 100vh;
-    padding: 3rem 0;
-    font-size: 0.8rem;
-    overflow-x: clip;
-}
-
-.bubble-layer {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    pointer-events: none;
-    z-index: 1;
-}
-
-.bubble {
-    position: absolute;
-    bottom: -30px;
-    border-radius: 50%;
-    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 65%, rgba(255, 255, 255, 0.03));
-    border: 1px solid rgba(255, 255, 255, 0.35);
-    will-change: transform, opacity;
-}
-
-/* ==========================================================
-   BOUNCING SCROLL ARROW LAYOUT / AUDIO BUTTON
-   ========================================================== */
+/* ---------- Bouncing scroll arrow + music button ---------- */
 .scroll-arrow {
     position: absolute;
     bottom: 2rem;
@@ -296,7 +206,7 @@
     font-family: monospace;
     font-size: 3rem;
     font-weight: bold;
-    color: #f0f0f0;
+    color: var(--white);
     cursor: pointer;
     user-select: none;
 }
@@ -324,7 +234,7 @@
 }
 
 /* ==========================================================
-   UNDERWATER: layout + tabs
+   UNDERWATER: the section itself + bubbles
    ========================================================== */
 .underwater {
     background-color: var(--water);
@@ -332,7 +242,29 @@
     min-height: 100vh;
     padding: 3rem 0;
     font-size: 0.8rem;
+    overflow-x: clip;
 }
+
+.bubble-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.bubble {
+    position: absolute;
+    bottom: -30px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 65%, rgba(255, 255, 255, 0.03));
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    will-change: transform, opacity;
+}
+
+/* ==========================================================
+   TABS: container, panels, navbar, pill buttons
+   ========================================================== */
 .tab-container {
     position: relative;
     z-index: 2;
@@ -363,21 +295,47 @@
     margin-bottom: 2em;
 }
 
-/* ==========================================================
-   SHARED LOOK: the frosted "panel" boxes
-   ========================================================== */
+/* Tall intro at the top of every tab, so the content starts below the fold */
+.tab-intro {
+    min-height: 75vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Same bouncing look as .scroll-arrow, but in the normal flow of the page */
+.tab-intro-arrow {
+    position: static;
+    translate: none;
+    margin-top: 1.5em;
+}
+
+/* The shared look of the panel boxes */
 .tab-navbar,
 .skills-dashboard,
-.player-control-dashboard,
-.showreel-media {
+.player-control-dashboard {
     background-color: var(--panel);
     border: 1px solid rgba(255, 255, 255, 0.1);
     box-shadow: var(--shadow);
 }
 
-/* ==========================================================
-   SHARED LOOK: pill buttons (main tabs + video categories)
-   ========================================================== */
+.tab-navbar {
+    position: sticky;
+    top: 1.5em;
+    z-index: 100;
+    width: max-content;
+    max-width: 90%;
+    margin: 0 auto;
+    padding: 0.3em;
+    border-radius: 1000px;
+
+    display: flex;
+    align-items: center;
+    gap: 0.2em;
+}
+
+/* Pill buttons: the main tabs and the video categories */
 .tab-btn,
 .category-btn {
     background: none;
@@ -404,26 +362,8 @@
     box-shadow: var(--shadow);
 }
 
-.tab-btn { font-size: 1em; padding: 0.5em 1.8em; }
+.tab-btn      { font-size: 1em;   padding: 0.5em 1.8em; }
 .category-btn { font-size: 0.9em; padding: 0.4em 1.2em; }
-
-/* ==========================================================
-   TAB NAVBAR
-   ========================================================== */
-.tab-navbar {
-    position: sticky;
-    top: 1.5em;
-    z-index: 100;
-    width: max-content;
-    max-width: 90%;
-    margin: 0 auto;
-    padding: 0.3em;
-    border-radius: 1000px;
-
-    display: flex;
-    align-items: center;
-    gap: 0.2em;
-}
 
 /* ==========================================================
    SKILLS DASHBOARD
@@ -448,7 +388,7 @@
     letter-spacing: 0.05em;
 }
 
-/* "Services" heading stretches across the first two columns */
+/* The "Services" heading stretches across the first two columns */
 .services-main h3 {
     grid-column: 1 / span 2;
     width: calc(200% + 2em);
@@ -478,7 +418,7 @@
 }
 
 /* ==========================================================
-   PLAYER CONTROLS (categories, arrows, counter)
+   PLAYER CONTROLS: categories, arrows, counter
    ========================================================== */
 .player-control-dashboard {
     display: flex;
@@ -534,7 +474,7 @@
 }
 
 /* ==========================================================
-   MEDIA EMBEDS
+   MEDIA EMBEDS (YouTube, SoundCloud)
    ========================================================== */
 .embed-shadow-container {
     max-width: 100%;
@@ -543,6 +483,7 @@
 }
 
 .media-embed {
+    position: relative;
     width: 100%;
     background-color: rgba(16, 0, 7, 0.4);
     border-radius: 0.75em;
@@ -552,11 +493,18 @@
 .media-embed iframe {
     display: block; /* removes the small gap under inline iframes */
     width: 100%;
-    border: none;
+    max-width: 100%;
+    border: 0;
 }
 
+/* 16:9 player: the iframe fills the whole box */
 .video-wrapper { aspect-ratio: 16 / 9; }
-.video-wrapper iframe { height: 100%; }
+
+.video-wrapper iframe {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+}
 
 .track-title {
     margin-top: 0.8em;
@@ -564,26 +512,15 @@
     color: rgba(240, 240, 240, 0.8);
 }
 
+/* Space between two media blocks stacked in one tab (works whichever one is first) */
+#song-showreel + #amv-showreel,
+#amv-showreel + #song-showreel {
+    margin-top: 4em;
+}
+
 /* ==========================================================
-   CODING TAB: intro, project cards, sprite player
+   CODING TAB: project cards
    ========================================================== */
-
-/* Tall intro so the first card starts below the fold (you must scroll to see it) */
-.tab-intro {
-    min-height: 75vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Keeps the bouncing .scroll-arrow look in normal document flow */
-.tab-intro-arrow {
-    position: static;
-    translate: none;
-    margin-top: 1.5em;
-}
-
 .showreel-container {
     display: flex;
     flex-direction: column;
@@ -595,7 +532,7 @@
 .showreel-item {
     display: flex;
     align-items: stretch;
-    gap: 1.5em;  
+    gap: 1.5em;
 }
 
 /* Every second card flips sides */
@@ -605,21 +542,16 @@
     flex: 1;
     display: flex;
     justify-content: center;
-    padding: 0; 
     border-radius: 1em;
     overflow: hidden;
-
-    border: none !important;
-    outline: none !important;
-    background-color: transparent;
+    box-shadow: var(--shadow);
 }
 
-.showreel-info { 
+.showreel-info {
     flex: 1;
-    background-color: var(--panel, rgba(255, 255, 255, 0.08)); 
-    padding: 2em;                       
-    border-radius: 1em; 
-    box-sizing: border-box;
+    padding: 2em;
+    border-radius: 1em;
+    background-color: var(--panel);
 }
 
 .project-tag {
@@ -656,49 +588,25 @@
     border: 1px solid rgba(255, 255, 255, 0.15);
 }
 
+/* The project video. Tweak each one with variables in its style="..." attribute:
+     --pos    which part stays visible when it is cropped   (default 50% 50%)
+     --zoom   zoom in a little                              (default 1)
+     --x --y  nudge sideways / up and down                  (default 0%)
+     --fit    cover (fill and crop) or contain (show it all) (default cover)
+     --ratio  the player's shape on phones                  (default 16 / 9) */
 .video-graphic {
     display: block;
     width: 100%;
-    aspect-ratio: var(--ratio, 16 / 9);                          /* the shape of the player window */
-    object-fit: var(--fit, cover);                               /* cover = fill the window, contain = show everything */
-    object-position: var(--pos, 50% 50%);                        /* which part of the video stays visible when it's cropped */
-    transform: translate(var(--x, 0%), var(--y, 0%)) scale(var(--zoom, 1)); /* extra nudge and zoom */
+    aspect-ratio: var(--ratio, 16 / 9);
+    object-fit: var(--fit, cover);
+    object-position: var(--pos, 50% 50%);
+    transform: translate(var(--x, 0%), var(--y, 0%)) scale(var(--zoom, 1));
     border: 0;
     outline: 0;
 }
 
-/* ---------- Sprite player ----------
-   One PNG holding every frame side by side. The animation slides the
-   picture left one frame at a time (steps), like a flipbook.
-   Set per sprite in the HTML:
-     --frames    number of frames in the sheet
-     --ratio     one frame's width / height, e.g. 378 / 498
-     --max-w     largest size to show it at
-     --duration  seconds for one full loop                              */
-.sprite-player {
-    width: 100%;
-    max-width: var(--max-w, 378px);
-    aspect-ratio: var(--ratio, 378 / 498);
-    background-repeat: no-repeat;
-    background-size: calc(var(--frames) * 100%) 100%;
-    animation: play-sprite var(--duration, 3.8s) steps(var(--frames)) infinite;
-}
-
-@keyframes play-sprite {
-    from { background-position-x: 0%; }
-    to   { background-position-x: calc(100% * var(--frames) / (var(--frames) - 1)); }
-}
-
-@media (max-width: 767px) {
-    .showreel-item,
-    .showreel-item.reverse {
-        flex-direction: column;
-        gap: 1.5em;
-    }
-}
-
 /* ==========================================================
-   CTA FOOTER
+   CONTACT FOOTER
    ========================================================== */
 .site-footer {
     position: relative;
@@ -819,33 +727,10 @@
         gap: 1em;
         border-radius: 1.5em;
     }
-}
 
-/* Section label inside a tab (e.g. "AMV Showreel") */
-.media-heading {
-    margin: 0 0 1.2em;
-    font-size: 1.4em;
-    color: #ffffff;
-}
-
-/* Gap between two stacked media blocks (works whichever one is first) */
-#song-showreel + #amv-showreel,
-#amv-showreel + #song-showreel {
-    margin-top: 4em;
-}
-
-/* Make every embed fill its player box, whatever size the embed code asked for */
-.media-embed { position: relative; }
-
-.media-embed iframe {
-    display: block;
-    width: 100% !important;
-    max-width: 100%;
-    border: 0;
-}
-
-.video-wrapper iframe {
-    position: absolute;
-    inset: 0;
-    height: 100% !important;
+    .showreel-item,
+    .showreel-item.reverse {
+        flex-direction: column;
+        gap: 1.5em;
+    }
 }
